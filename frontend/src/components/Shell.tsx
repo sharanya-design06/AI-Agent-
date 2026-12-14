@@ -1,0 +1,29 @@
+import { Outlet } from 'react-router-dom'
+import Header from './Header'
+import HelpNowPanel from './HelpNowPanel'
+
+export function Disclaimer({ className = '' }: { className?: string }) {
+  return (
+    <p className={`rounded-2xl bg-maxi-100 px-4 py-2 text-center text-sm font-bold text-maxi-800 ${className}`}>
+      Maxi is an AI companion, not a doctor or therapist.
+    </p>
+  )
+}
+
+export default function Shell() {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Header />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
+        <Outlet />
+      </main>
+      <footer className="border-t border-maxi-100 py-6 text-center text-xs text-ink/50">
+        <p>Maxi is an AI companion, not a doctor or therapist. In a crisis call Tele-MANAS 14416 or 112.</p>
+        <p className="mt-1">
+          <a href="/privacy" className="link">Privacy</a> · <a href="/terms" className="link">Terms</a> · <a href="/about" className="link">Safety</a>
+        </p>
+      </footer>
+      <HelpNowPanel />
+    </div>
+  )
+}

@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Nunito", ui-rounded, system-ui, sans-serif;
+
+  /* Maxi brand palette – calm violet + teal on warm cream */
+  --color-maxi-50: #f6f4ff;
+  --color-maxi-100: #ebe7ff;
+  --color-maxi-200: #d8d0fe;
+  --color-maxi-300: #bcaefb;
+  --color-maxi-400: #9d85f5;
+  --color-maxi-500: #815fec;
+  --color-maxi-600: #6f45dd;
+  --color-maxi-700: #5e36bf;
+  --color-maxi-800: #4e2e9c;
+  --color-maxi-900: #41297e;
+
+  --color-calm-50: #effcf9;
+  --color-calm-100: #c9f5ec;
+  --color-calm-200: #93ebdb;
+  --color-calm-300: #57d8c5;
+  --color-calm-400: #2abfae;
+  --color-calm-500: #11a294;
+  --color-calm-600: #0b8279;
+  --color-calm-700: #0d6861;
+  --color-calm-800: #0f524e;
+  --color-calm-900: #114441;
+
+  --color-cream: #faf7f2;
+  --color-ink: #2d2a3e;
+
+  --color-crisis-50: #fdf2f4;
+  --color-crisis-500: #c94f6d;
+  --color-crisis-700: #a13553;
+
+  --shadow-soft: 0 4px 20px -4px rgb(65 41 126 / 0.12);
+  --shadow-lift: 0 10px 34px -8px rgb(65 41 126 / 0.22);
+
+  --radius-blob: 2rem;
+}
+
+body {
+  @apply bg-cream text-ink antialiased;
+}
+
+/* ---------- reusable component classes ---------- */
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition
+    focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-maxi-500 disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-maxi-600 text-white shadow-soft hover:bg-maxi-700 active:scale-[.98];
+}
+@utility btn-secondary {
+  @apply btn border-2 border-maxi-200 bg-white text-maxi-700 hover:border-maxi-400 hover:bg-maxi-50;
+}
+@utility btn-ghost {
+  @apply btn text-maxi-700 hover:bg-maxi-100;
+}
+@utility btn-calm {
+  @apply btn bg-calm-500 text-white hover:bg-calm-600;
+}
+@utility btn-danger {
+  @apply btn bg-crisis-500 text-white hover:bg-crisis-700;
+}
+@utility btn-help {
+  @apply btn bg-crisis-50 text-crisis-700 ring-2 ring-crisis-500/40 hover:ring-crisis-500;
+}
+@utility card {
+  @apply rounded-3xl bg-white p-5 shadow-soft sm:p-6;
+}
+@utility field {
+  @apply w-full rounded-2xl border-2 border-maxi-200 bg-white px-4 py-2.5 text-sm outline-none transition
+    placeholder:text-ink/40 focus:border-maxi-500 focus:ring-4 focus:ring-maxi-100;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-bold text-ink/80;
+}
+@utility chip {
+  @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-bold;
+}
+@utility link {
+  @apply font-bold text-maxi-700 underline decoration-maxi-300 underline-offset-2 hover:text-maxi-900;
+}
+@utility nav-link {
+  @apply rounded-full px-3 py-1.5 text-sm font-bold text-ink/70 hover:bg-maxi-100 hover:text-maxi-800;
+}
+@utility nav-link-active {
+  @apply bg-maxi-100 text-maxi-800;
+}
+
+/* ---------- Companion animations (one per action) ---------- */
+@keyframes maxi-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes maxi-bounce  { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-14px); } 60% { transform: translateY(-6px); } }
+@keyframes maxi-wave    { 0%,100% { transform: rotate(0deg); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes maxi-sway    { 0%,100% { transform: translateX(0) rotate(0); } 50% { transform: translateX(6px) rotate(2deg); } }
+@keyframes maxi-nod     { 0%,100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+@keyframes maxi-pulse   { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes maxi-float   { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes maxi-guide   { 0% { transform: scale(.9); } 45% { transform: scale(1.12); } 55% { transform: scale(1.12); } 100% { transform: scale(.9); } }
+
+.maxi-idle            { animation: maxi-breathe 4s ease-in-out infinite; }
+.maxi-greet           { animation: maxi-wave 1.2s ease-in-out 2; }
+.maxi-listen          { animation: maxi-nod 1.6s ease-in-out infinite; }
+.maxi-think           { animation: maxi-sway 2.4s ease-in-out infinite; }
+.maxi-comfort         { animation: maxi-breathe 5s ease-in-out infinite; }
+.maxi-encourage       { animation: maxi-float 2s ease-in-out infinite; }
+.maxi-celebrate       { animation: maxi-bounce 1s ease-in-out 3; }
+.maxi-guide_breathing { animation: maxi-guide 8s ease-in-out infinite; }
+.maxi-rest            { animation: maxi-breathe 7s ease-in-out infinite; opacity: .85; }
+.maxi-thinking-dot    { animation: maxi-pulse 1.2s ease-in-out infinite; }
+
+/* Breathing exercise circle */
+@keyframes breath-circle { 0% { transform: scale(.55); } 45% { transform: scale(1); } 55% { transform: scale(1); } 100% { transform: scale(.55); } }
+.breath-animate { animation: breath-circle var(--breath-cycle, 12s) ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .maxi-idle, .maxi-greet, .maxi-listen, .maxi-think, .maxi-comfort, .maxi-encourage,
+  .maxi-celebrate, .maxi-guide_breathing, .maxi-rest, .breath-animate, .maxi-thinking-dot {
+    animation: none !important;
+  }
+}
