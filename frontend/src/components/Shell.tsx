@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom'
+import { Link, Outlet } from 'react-router-dom'
 import Header from './Header'
 import HelpNowPanel from './HelpNowPanel'
 
@@ -20,7 +20,7 @@ export default function Shell() {
       <footer className="border-t border-maxi-100 py-6 text-center text-xs text-ink/50">
         <p>Maxi is an AI companion, not a doctor or therapist. In a crisis call Tele-MANAS 14416 or 112.</p>
         <p className="mt-1">
-          <a href="/privacy" className="link">Privacy</a> · <a href="/terms" className="link">Terms</a> · <a href="/about" className="link">Safety</a>
+          <Link to="/privacy" className="link">Privacy</Link> · <Link to="/terms" className="link">Terms</Link> · <Link to="/about" className="link">Safety</Link>
         </p>
       </footer>
       <HelpNowPanel />

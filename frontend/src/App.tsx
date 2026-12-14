@@ -45,7 +45,7 @@ import Health from './pages/admin/Health'
 export default function App() {
   return (
     <AppProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Routes>
           <Route element={<Shell />}>
             {/* Public pages – reachable in every state */}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import Modal from '../../components/Modal'
 import MoodFaces from '../../components/MoodFaces'
 import { MOOD_TAGS, uid } from '../../mock'
@@ -43,8 +44,8 @@ export default function MoodCheckinDialog({
           <div className="mt-4 rounded-2xl bg-calm-50 p-4">
             <p className="text-sm font-bold text-calm-700">Sounds like a heavy moment. Want to try something gentle?</p>
             <div className="mt-3 flex gap-2">
-              <a href="/coping/breathing" className="btn-calm flex-1">Breathe</a>
-              <a href="/coping/grounding" className="btn-secondary flex-1">Ground</a>
+              <Link to="/coping/breathing" className="btn-calm flex-1">Breathe</Link>
+              <Link to="/coping/grounding" className="btn-secondary flex-1">Ground</Link>
             </div>
           </div>
         )}
