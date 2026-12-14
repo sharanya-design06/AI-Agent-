@@ -36,24 +36,19 @@ const NAV: Record<Role, { to: string; label: string }[]> = {
 function Logo() {
   return (
     <span className="flex items-center gap-2 text-xl font-extrabold text-maxi-800">
-      <svg viewBox="0 0 200 200" className="size-8" aria-hidden="true">
+      <svg viewBox="0 0 200 240" className="size-8" aria-hidden="true">
         <defs>
-          <radialGradient id="logoBody" cx="36%" cy="25%" r="85%">
+          <radialGradient id="logoBody" cx="38%" cy="22%" r="88%">
             <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="80%" stopColor="#efecf8" />
-            <stop offset="100%" stopColor="#d6d0e9" />
+            <stop offset="75%" stopColor="#efecf2" />
+            <stop offset="100%" stopColor="#d8d2dc" />
           </radialGradient>
         </defs>
-        <line x1="100" y1="30" x2="100" y2="14" stroke="#c9c2e2" strokeWidth="10" strokeLinecap="round" />
-        <circle cx="100" cy="12" r="11" fill="#2abfae" />
-        <ellipse cx="100" cy="112" rx="78" ry="74" fill="url(#logoBody)" stroke="#c9c2e2" strokeWidth="5" />
-        <ellipse cx="72" cy="104" rx="11" ry="15" fill="#3b3650" />
-        <ellipse cx="128" cy="104" rx="11" ry="15" fill="#3b3650" />
-        <circle cx="76" cy="98" r="4" fill="#fff" />
-        <circle cx="132" cy="98" r="4" fill="#fff" />
-        <ellipse cx="52" cy="128" rx="12" ry="8" fill="#f6b8cb" opacity=".8" />
-        <ellipse cx="148" cy="128" rx="12" ry="8" fill="#f6b8cb" opacity=".8" />
-        <path d="M78 134 q22 20 44 0" stroke="#4b4660" strokeWidth="9" fill="none" strokeLinecap="round" />
+        <path d="M100 62 c-30 0 -56 28 -61 76 -4.5 44 24 80 61 80 s65.5 -36 61 -80 c-5 -48 -31 -76 -61 -76 z" fill="url(#logoBody)" stroke="#c9c2d2" strokeWidth="4" />
+        <ellipse cx="100" cy="46" rx="27" ry="21" fill="url(#logoBody)" stroke="#c9c2d2" strokeWidth="4" />
+        <circle cx="91" cy="47" r="5" fill="#2e2a3d" />
+        <circle cx="109" cy="47" r="5" fill="#2e2a3d" />
+        <circle cx="100" cy="98" r="9" fill="#2abfae" />
       </svg>
       Maxi
     </span>

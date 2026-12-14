@@ -12,40 +12,43 @@ const STATUS: Record<CompanionAction, string> = {
   rest: 'Maxi is resting nearby',
 }
 
-/** Expressive face that changes with the action. */
+/** Minimal clay-style face: dot eyes that blink, subtle mouth/blush only when emoting. */
 function Face({ action }: { action: CompanionAction }) {
   const sleepy = action === 'rest'
   const happy = ['greet', 'celebrate', 'encourage'].includes(action)
   const soft = ['comfort', 'guide_breathing'].includes(action)
+  const emoting = happy || soft
 
   return (
     <g>
       {sleepy ? (
         <>
-          <path d="M80 56 q7 6 14 0" stroke="#4b4660" strokeWidth="4" fill="none" strokeLinecap="round" />
-          <path d="M106 56 q7 6 14 0" stroke="#4b4660" strokeWidth="4" fill="none" strokeLinecap="round" />
+          <path d="M86 47 q5 4.5 10 0" stroke="#3b3650" strokeWidth="3" fill="none" strokeLinecap="round" />
+          <path d="M104 47 q5 4.5 10 0" stroke="#3b3650" strokeWidth="3" fill="none" strokeLinecap="round" />
         </>
       ) : (
+        <g className="mx-eyes">
+          <g className="mx-pupils">
+            <circle cx="91" cy="47" r="3.6" fill="#2e2a3d" />
+            <circle cx="109" cy="47" r="3.6" fill="#2e2a3d" />
+            <circle cx="92.3" cy="45.7" r="1.1" fill="#fff" opacity=".9" />
+            <circle cx="110.3" cy="45.7" r="1.1" fill="#fff" opacity=".9" />
+          </g>
+        </g>
+      )}
+      {emoting && (
         <>
-          <ellipse cx="87" cy="56" rx="5.5" ry="7.5" fill="#3b3650" />
-          <ellipse cx="113" cy="56" rx="5.5" ry="7.5" fill="#3b3650" />
-          <circle cx="89" cy="53" r="2.2" fill="#fff" />
-          <circle cx="115" cy="53" r="2.2" fill="#fff" />
+          <ellipse cx="81" cy="54" rx="4.5" ry="2.8" fill="#f2bccb" opacity=".55" />
+          <ellipse cx="119" cy="54" rx="4.5" ry="2.8" fill="#f2bccb" opacity=".55" />
         </>
       )}
-      {/* blush */}
-      <ellipse cx="74" cy="66" rx="7" ry="4.5" fill="#f6b8cb" opacity=".8" />
-      <ellipse cx="126" cy="66" rx="7" ry="4.5" fill="#f6b8cb" opacity=".8" />
-      {/* mouth */}
       {happy ? (
-        <path d="M89 70 q11 11 22 0" stroke="#4b4660" strokeWidth="4" fill="none" strokeLinecap="round" />
+        <path d="M94 55 q6 5.5 12 0" stroke="#3b3650" strokeWidth="2.8" fill="none" strokeLinecap="round" />
       ) : soft ? (
-        <path d="M92 72 q8 6 16 0" stroke="#4b4660" strokeWidth="4" fill="none" strokeLinecap="round" />
+        <path d="M96 56 q4 3 8 0" stroke="#3b3650" strokeWidth="2.6" fill="none" strokeLinecap="round" />
       ) : action === 'think' ? (
-        <circle cx="100" cy="73" r="4" fill="#4b4660" />
-      ) : (
-        <path d="M94 72 q6 4 12 0" stroke="#4b4660" strokeWidth="4" fill="none" strokeLinecap="round" />
-      )}
+        <circle cx="100" cy="57" r="2.4" fill="#3b3650" opacity=".85" />
+      ) : null}
     </g>
   )
 }
@@ -61,81 +64,98 @@ export default function Companion({
 }) {
   return (
     <figure className="flex flex-col items-center gap-2">
-      <div className={`maxi-${action}`} style={{ width: size, height: size * 1.15 }}>
-        <svg viewBox="0 0 200 230" width={size} height={size * 1.15} role="img" aria-label={STATUS[action]}>
+      <div className={`mx-stage maxi-${action}`} style={{ width: size, height: size * 1.2 }}>
+        <svg viewBox="0 0 200 240" width={size} height={size * 1.2} role="img" aria-label={STATUS[action]}>
           <defs>
-            {/* soft vinyl body lighting – highlight upper-left, shaded edges */}
-            <radialGradient id="mxBody" cx="36%" cy="24%" r="85%">
+            {/* matte clay lighting: bright top-left, cool grey falloff */}
+            <radialGradient id="mxBody" cx="38%" cy="22%" r="88%">
               <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="55%" stopColor="#f7f5fc" />
-              <stop offset="85%" stopColor="#e7e3f3" />
-              <stop offset="100%" stopColor="#d6d0e9" />
+              <stop offset="45%" stopColor="#f8f6f8" />
+              <stop offset="78%" stopColor="#eae6ec" />
+              <stop offset="100%" stopColor="#d8d2dc" />
             </radialGradient>
-            <radialGradient id="mxLimb" cx="35%" cy="25%" r="90%">
+            <radialGradient id="mxHead" cx="40%" cy="25%" r="85%">
               <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="70%" stopColor="#efecf8" />
-              <stop offset="100%" stopColor="#d9d3eb" />
+              <stop offset="60%" stopColor="#f5f2f6" />
+              <stop offset="100%" stopColor="#ddd7e0" />
             </radialGradient>
-            <radialGradient id="mxGlow" cx="50%" cy="45%" r="60%">
-              <stop offset="0%" stopColor="#7de8da" />
-              <stop offset="60%" stopColor="#2abfae" />
-              <stop offset="100%" stopColor="#11a294" />
+            <radialGradient id="mxLimb" cx="35%" cy="20%" r="95%">
+              <stop offset="0%" stopColor="#fdfcfd" />
+              <stop offset="65%" stopColor="#f0edf2" />
+              <stop offset="100%" stopColor="#d5cfd9" />
             </radialGradient>
-            <filter id="mxBlur" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="4" />
+            {/* ambient-occlusion style contact shading */}
+            <linearGradient id="mxFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#efebf1" stopOpacity="0" />
+              <stop offset="100%" stopColor="#b9b2c0" stopOpacity=".55" />
+            </linearGradient>
+            <radialGradient id="mxGlow" cx="50%" cy="42%" r="60%">
+              <stop offset="0%" stopColor="#8aeadd" />
+              <stop offset="65%" stopColor="#2abfae" />
+              <stop offset="100%" stopColor="#0d9a8b" />
+            </radialGradient>
+            <filter id="mxSoft" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="5" />
+            </filter>
+            <filter id="mxSoft2" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="2.2" />
             </filter>
           </defs>
 
           {/* ground shadow */}
-          <ellipse cx="100" cy="219" rx="54" ry="9" fill="#41297e" opacity=".14" filter="url(#mxBlur)" />
+          <ellipse className="mx-shadow" cx="100" cy="227" rx="56" ry="9" fill="#5a4b7a" opacity=".22" filter="url(#mxSoft)" />
 
-          {/* feet */}
-          <ellipse cx="78" cy="204" rx="17" ry="13" fill="url(#mxLimb)" stroke="#d9d3eb" strokeWidth="1.5" />
-          <ellipse cx="122" cy="204" rx="17" ry="13" fill="url(#mxLimb)" stroke="#d9d3eb" strokeWidth="1.5" />
-
-          {/* arms */}
-          <g className="maxi-arm-left">
-            <rect x="30" y="116" width="26" height="62" rx="13" fill="url(#mxLimb)" stroke="#d9d3eb" strokeWidth="1.5" transform="rotate(7 43 147)" />
+          {/* arms – soft capsules hugging the body */}
+          <g className="mx-armL">
+            <path d="M48 96 c-14 6 -22 26 -20 52 2 24 10 36 20 34 10 -2 14 -16 13 -44 -1 -26 -4 -46 -13 -42 z" fill="url(#mxLimb)" />
           </g>
-          <g className="maxi-arm-right">
-            <rect x="144" y="116" width="26" height="62" rx="13" fill="url(#mxLimb)" stroke="#d9d3eb" strokeWidth="1.5" transform="rotate(-7 157 147)" />
+          <g className="mx-armR">
+            <path d="M152 96 c14 6 22 26 20 52 -2 24 -10 36 -20 34 -10 -2 -14 -16 -13 -44 1 -26 4 -46 13 -42 z" fill="url(#mxLimb)" />
           </g>
 
-          {/* body */}
-          <path
-            d="M100 90 c35 0 56 25 56 60 0 37 -23 61 -56 61 s-56 -24 -56 -61 c0 -35 21 -60 56 -60 z"
-            fill="url(#mxBody)"
-            stroke="#d9d3eb"
-            strokeWidth="1.5"
-          />
-          {/* glossy highlight on the belly */}
-          <ellipse cx="80" cy="124" rx="24" ry="16" fill="#ffffff" opacity=".55" filter="url(#mxBlur)" />
+          {/* body – wide pear */}
+          <g className="mx-body">
+            <path
+              d="M100 62 c-30 0 -56 28 -61 76 -4.5 44 24 80 61 80 s65.5 -36 61 -80 c-5 -48 -31 -76 -61 -76 z"
+              fill="url(#mxBody)"
+            />
+            {/* bottom contact occlusion */}
+            <path d="M46 170 c4 32 26 48 54 48 s50 -16 54 -48 c-8 30 -28 42 -54 42 s-46 -12 -54 -42 z" fill="url(#mxFloor)" opacity=".5" filter="url(#mxSoft2)" />
+            {/* glossy highlight */}
+            <ellipse cx="76" cy="104" rx="22" ry="26" fill="#ffffff" opacity=".5" filter="url(#mxSoft)" />
+            {/* heart-light */}
+            <circle cx="100" cy="98" r="7.5" fill="url(#mxGlow)" className="mx-heart" />
+            <circle cx="100" cy="98" r="11" fill="none" stroke="#2abfae" strokeWidth="1" opacity=".25" className="mx-heart" />
+          </g>
 
-          {/* glowing heart-light */}
-          <circle cx="100" cy="142" r="11" fill="#fff" opacity=".9" />
-          <circle cx="100" cy="142" r="8" fill="url(#mxGlow)" className="maxi-heart" />
+          {/* feet – stubby, peeking out in front of the body */}
+          <g className="mx-feet">
+            <ellipse cx="80" cy="222" rx="13" ry="4.5" fill="#b9b2c0" opacity=".45" filter="url(#mxSoft2)" />
+            <ellipse cx="120" cy="222" rx="13" ry="4.5" fill="#b9b2c0" opacity=".45" filter="url(#mxSoft2)" />
+            <ellipse cx="80" cy="212" rx="15" ry="11" fill="url(#mxLimb)" />
+            <ellipse cx="120" cy="212" rx="15" ry="11" fill="url(#mxLimb)" />
+          </g>
 
-          {/* head */}
-          <ellipse cx="100" cy="59" rx="36" ry="34" fill="url(#mxBody)" stroke="#d9d3eb" strokeWidth="1.5" />
-          <ellipse cx="86" cy="42" rx="14" ry="9" fill="#ffffff" opacity=".65" filter="url(#mxBlur)" />
-
-          {/* antenna – Maxi's signature */}
-          <line x1="100" y1="27" x2="100" y2="13" stroke="#c9c2e2" strokeWidth="4.5" strokeLinecap="round" />
-          <circle cx="100" cy="10" r="6.5" fill="url(#mxGlow)" className="maxi-heart" />
-
-          <Face action={action} />
+          {/* head – small, sitting flush on the body */}
+          <g className="mx-head">
+            <ellipse cx="100" cy="46" rx="27" ry="21" fill="url(#mxHead)" />
+            <ellipse cx="90" cy="36" rx="11" ry="6" fill="#ffffff" opacity=".6" filter="url(#mxSoft2)" />
+            {/* neck crease shadow */}
+            <path d="M76 60 q24 10 48 0" stroke="#c9c2d2" strokeWidth="2" fill="none" opacity=".5" filter="url(#mxSoft2)" />
+            <Face action={action} />
+          </g>
 
           {action === 'celebrate' && (
-            <g>
-              <circle cx="28" cy="38" r="4" fill="#2abfae" />
-              <circle cx="174" cy="30" r="4" fill="#f6b8cb" />
-              <circle cx="160" cy="64" r="3" fill="#815fec" />
-              <circle cx="38" cy="70" r="3" fill="#f6b8cb" />
-              <circle cx="146" cy="14" r="3" fill="#2abfae" />
+            <g className="mx-confetti">
+              <circle cx="30" cy="34" r="4" fill="#2abfae" />
+              <circle cx="172" cy="26" r="4" fill="#f2bccb" />
+              <circle cx="158" cy="58" r="3" fill="#815fec" />
+              <circle cx="40" cy="64" r="3" fill="#f2bccb" />
+              <circle cx="142" cy="12" r="3" fill="#2abfae" />
             </g>
           )}
           {action === 'rest' && (
-            <text x="146" y="34" fontSize="20" fill="#41297e" opacity=".5" fontFamily="inherit">z z</text>
+            <text x="140" y="26" fontSize="18" fill="#41297e" opacity=".45" fontFamily="inherit">z z</text>
           )}
         </svg>
       </div>

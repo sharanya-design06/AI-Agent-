@@ -89,56 +89,182 @@ body {
   @apply bg-maxi-100 text-maxi-800;
 }
 
-/* ---------- Companion animations (one per action) ---------- */
-@keyframes maxi-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-@keyframes maxi-bounce  { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-14px); } 60% { transform: translateY(-6px); } }
-@keyframes maxi-wave    { 0%,100% { transform: rotate(0deg); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
-@keyframes maxi-sway    { 0%,100% { transform: translateX(0) rotate(0); } 50% { transform: translateX(6px) rotate(2deg); } }
-@keyframes maxi-nod     { 0%,100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
-@keyframes maxi-pulse   { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
-@keyframes maxi-float   { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-@keyframes maxi-guide   { 0% { transform: scale(.9); } 45% { transform: scale(1.12); } 55% { transform: scale(1.12); } 100% { transform: scale(.9); } }
-@keyframes maxi-heartbeat {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: .65; transform: scale(.82); }
+/* ---------- Companion: movie-style animation system ----------
+   Principles used: squash & stretch (transform-origin at the ground),
+   follow-through (head/arms lag the body via negative delays),
+   secondary action (blinking, pupil darts, heart-light), and a ground
+   shadow that reacts to jumps. */
+
+.mx-stage { transform-origin: 50% 94%; }
+.mx-stage svg * { transform-box: fill-box; }
+.mx-body, .mx-head, .mx-armL, .mx-armR, .mx-feet { transform-origin: 50% 90%; }
+.mx-armL { transform-origin: 70% 12%; }
+.mx-armR { transform-origin: 30% 12%; }
+.mx-head { transform-origin: 50% 100%; }
+.mx-eyes, .mx-pupils, .mx-heart { transform-origin: center; }
+.mx-shadow { transform-origin: center; }
+
+/* breathing: belly inflates, head rides up a beat later (follow-through) */
+@keyframes mx-breath {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.018, 1.038); }
 }
-@keyframes maxi-arm-hello {
+@keyframes mx-headride {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-2.4px) rotate(-1deg); }
+}
+@keyframes mx-armsettle {
   0%, 100% { transform: rotate(0); }
-  30% { transform: rotate(-42deg); }
-  55% { transform: rotate(-20deg); }
-  75% { transform: rotate(-38deg); }
+  50% { transform: rotate(2.5deg); }
 }
 
-.maxi-idle            { animation: maxi-breathe 4s ease-in-out infinite; }
-.maxi-greet           { animation: maxi-wave 1.2s ease-in-out 2; }
-.maxi-listen          { animation: maxi-nod 1.6s ease-in-out infinite; }
-.maxi-think           { animation: maxi-sway 2.4s ease-in-out infinite; }
-.maxi-comfort         { animation: maxi-breathe 5s ease-in-out infinite; }
-.maxi-encourage       { animation: maxi-float 2s ease-in-out infinite; }
-.maxi-celebrate       { animation: maxi-bounce 1s ease-in-out 3; }
-.maxi-guide_breathing { animation: maxi-guide 8s ease-in-out infinite; }
-.maxi-rest            { animation: maxi-breathe 7s ease-in-out infinite; opacity: .85; }
-.maxi-thinking-dot    { animation: maxi-pulse 1.2s ease-in-out infinite; }
-
-/* living details: glowing heart-light and a waving arm when greeting */
-.maxi-heart {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: maxi-heartbeat 2.6s ease-in-out infinite;
+/* blinking: open most of the time, two quick closes */
+@keyframes mx-blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  92%, 94% { transform: scaleY(.06); }
+  96% { transform: scaleY(1); }
 }
-.maxi-arm-left, .maxi-arm-right { transform-box: fill-box; transform-origin: 50% 18%; }
-.maxi-greet .maxi-arm-right,
-.maxi-celebrate .maxi-arm-right { animation: maxi-arm-hello 1.2s ease-in-out 2; }
-.maxi-celebrate .maxi-arm-left  { animation: maxi-arm-hello 1.2s ease-in-out 2 reverse; }
+@keyframes mx-heartbeat {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  12% { transform: scale(1.18); }
+  24% { transform: scale(1); }
+  36% { transform: scale(1.12); }
+  50% { transform: scale(1); opacity: .85; }
+}
+
+/* greet: cheerful lean + arm wave with overshoot */
+@keyframes mx-lean {
+  0%, 100% { transform: rotate(0); }
+  30% { transform: rotate(-3.5deg); }
+  70% { transform: rotate(2deg); }
+}
+@keyframes mx-wave {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-58deg); }
+  36% { transform: rotate(-38deg); }
+  52% { transform: rotate(-56deg); }
+  70% { transform: rotate(-30deg); }
+  85% { transform: rotate(4deg); }
+}
+
+/* listen: attentive head tilt that settles */
+@keyframes mx-tilt {
+  0% { transform: rotate(0); }
+  35% { transform: rotate(7.5deg) translateY(1px); }
+  55% { transform: rotate(5.5deg) translateY(1px); }
+  100% { transform: rotate(6.5deg) translateY(1px); }
+}
+
+/* think: pupils dart around, head angles up */
+@keyframes mx-look {
+  0%, 20% { transform: translate(-2.4px, -1.6px); }
+  35%, 55% { transform: translate(2.6px, -1.2px); }
+  70%, 85% { transform: translate(.5px, .8px); }
+  100% { transform: translate(-2.4px, -1.6px); }
+}
+@keyframes mx-ponder {
+  0%, 100% { transform: rotate(-4deg) translateY(-.5px); }
+  50% { transform: rotate(-2.5deg) translateY(.5px); }
+}
+
+/* celebrate: anticipation squash → jump stretch → landing squash → settle */
+@keyframes mx-jump {
+  0% { transform: translateY(0) scale(1, 1); }
+  12% { transform: translateY(2px) scale(1.07, .88); }
+  20% { transform: translateY(-30px) scale(.94, 1.09); }
+  34% { transform: translateY(-34px) scale(.97, 1.04); }
+  48% { transform: translateY(0) scale(1.1, .85); }
+  58% { transform: translateY(-14px) scale(.97, 1.05); }
+  70% { transform: translateY(0) scale(1.06, .92); }
+  80% { transform: translateY(-4px) scale(.99, 1.02); }
+  90%, 100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes mx-shadowjump {
+  0%, 12%, 48%, 70%, 90%, 100% { transform: scale(1); opacity: .22; }
+  20%, 34% { transform: scale(.72); opacity: .12; }
+  58% { transform: scale(.85); opacity: .16; }
+}
+@keyframes mx-armsup {
+  0%, 100% { transform: rotate(0); }
+  20%, 50% { transform: rotate(-70deg); }
+}
+
+/* encourage: eager little hops */
+@keyframes mx-hop {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(-8px) scale(.985, 1.025); }
+  60% { transform: translateY(0) scale(1.03, .96); }
+}
+
+/* comfort: slow rocking sway */
+@keyframes mx-rock {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.6deg); }
+}
+
+/* guided breathing: deep 8s inflate with held top */
+@keyframes mx-deepbreath {
+  0% { transform: scale(.97, .96); }
+  40% { transform: scale(1.045, 1.07); }
+  55% { transform: scale(1.045, 1.07); }
+  100% { transform: scale(.97, .96); }
+}
+
+/* rest: slow drowsy breathing, drooping head */
+@keyframes mx-drowse {
+  0%, 100% { transform: rotate(3deg) translateY(2.5px); }
+  50% { transform: rotate(4deg) translateY(1.5px); }
+}
+
+@keyframes maxi-pulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+.maxi-thinking-dot { animation: maxi-pulse 1.2s ease-in-out infinite; }
+
+/* ---- always-on secondary action ---- */
+.mx-eyes  { animation: mx-blink 4.8s linear infinite; }
+.mx-heart { animation: mx-heartbeat 2.8s ease-in-out infinite; }
+
+/* ---- base idle layers (every action inherits, then overrides) ---- */
+.mx-stage .mx-body { animation: mx-breath 4.4s cubic-bezier(.37,0,.63,1) infinite; }
+.mx-stage .mx-head { animation: mx-headride 4.4s cubic-bezier(.37,0,.63,1) -0.35s infinite; }
+.mx-stage .mx-armL { animation: mx-armsettle 4.4s cubic-bezier(.37,0,.63,1) -0.5s infinite; }
+.mx-stage .mx-armR { animation: mx-armsettle 4.4s cubic-bezier(.37,0,.63,1) -0.5s infinite reverse; }
+
+/* ---- per-action direction ---- */
+.maxi-greet { animation: mx-lean 2.6s cubic-bezier(.34,1.56,.64,1) 1; }
+.maxi-greet .mx-armR { animation: mx-wave 2.6s cubic-bezier(.45,0,.55,1) 1; }
+.maxi-greet .mx-head { animation: mx-tilt 2.6s ease-out 1; }
+
+.maxi-listen .mx-head { animation: mx-tilt 1.4s cubic-bezier(.34,1.56,.64,1) forwards; }
+
+.maxi-think .mx-pupils { animation: mx-look 3.2s ease-in-out infinite; }
+.maxi-think .mx-head { animation: mx-ponder 3.2s ease-in-out infinite; }
+
+.maxi-comfort { animation: mx-rock 5.5s cubic-bezier(.37,0,.63,1) infinite; }
+.maxi-comfort .mx-body { animation-duration: 5.5s; }
+.maxi-comfort .mx-head { animation-duration: 5.5s; }
+
+.maxi-encourage { animation: mx-hop 1.6s cubic-bezier(.37,0,.63,1) infinite; }
+
+.maxi-celebrate { animation: mx-jump 2.4s cubic-bezier(.37,0,.63,1) 2; }
+.maxi-celebrate .mx-shadow { animation: mx-shadowjump 2.4s cubic-bezier(.37,0,.63,1) 2; }
+.maxi-celebrate .mx-armL { animation: mx-armsup 2.4s ease-out 2; }
+.maxi-celebrate .mx-armR { animation: mx-armsup 2.4s ease-out 2; }
+
+.maxi-guide_breathing .mx-body { animation: mx-deepbreath 8s cubic-bezier(.45,0,.55,1) infinite; }
+.maxi-guide_breathing .mx-head { animation: mx-headride 8s cubic-bezier(.45,0,.55,1) -0.6s infinite; }
+.maxi-guide_breathing .mx-armL { animation: mx-armsettle 8s cubic-bezier(.45,0,.55,1) -0.8s infinite; }
+.maxi-guide_breathing .mx-armR { animation: mx-armsettle 8s cubic-bezier(.45,0,.55,1) -0.8s infinite reverse; }
+
+.maxi-rest { opacity: .92; }
+.maxi-rest .mx-body { animation-duration: 7.5s; }
+.maxi-rest .mx-head { animation: mx-drowse 7.5s cubic-bezier(.37,0,.63,1) infinite; }
 
 /* Breathing exercise circle */
 @keyframes breath-circle { 0% { transform: scale(.55); } 45% { transform: scale(1); } 55% { transform: scale(1); } 100% { transform: scale(.55); } }
 .breath-animate { animation: breath-circle var(--breath-cycle, 12s) ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .maxi-idle, .maxi-greet, .maxi-listen, .maxi-think, .maxi-comfort, .maxi-encourage,
-  .maxi-celebrate, .maxi-guide_breathing, .maxi-rest, .breath-animate, .maxi-thinking-dot,
-  .maxi-heart, .maxi-arm-left, .maxi-arm-right {
+  .mx-stage, .mx-stage *, .breath-animate, .maxi-thinking-dot {
     animation: none !important;
   }
 }
