@@ -97,9 +97,9 @@ body {
 
 .mx-stage { transform-origin: 50% 94%; }
 .mx-stage svg * { transform-box: fill-box; }
-.mx-body, .mx-head, .mx-armL, .mx-armR, .mx-feet { transform-origin: 50% 90%; }
-.mx-armL { transform-origin: 70% 12%; }
-.mx-armR { transform-origin: 30% 12%; }
+.mx-body, .mx-head, .mx-feet { transform-origin: 50% 90%; }
+.mx-armL { transform-origin: 60% 5%; }
+.mx-armR { transform-origin: 40% 5%; }
 .mx-head { transform-origin: 50% 100%; }
 .mx-eyes, .mx-pupils, .mx-heart { transform-origin: center; }
 .mx-shadow { transform-origin: center; }
@@ -140,11 +140,11 @@ body {
 }
 @keyframes mx-wave {
   0%, 100% { transform: rotate(0); }
-  20% { transform: rotate(-58deg); }
-  36% { transform: rotate(-38deg); }
-  52% { transform: rotate(-56deg); }
-  70% { transform: rotate(-30deg); }
-  85% { transform: rotate(4deg); }
+  20% { transform: rotate(-13deg); }
+  36% { transform: rotate(-7deg); }
+  52% { transform: rotate(-13deg); }
+  70% { transform: rotate(-6deg); }
+  85% { transform: rotate(2deg); }
 }
 
 /* listen: attentive head tilt that settles */
@@ -184,9 +184,13 @@ body {
   20%, 34% { transform: scale(.72); opacity: .12; }
   58% { transform: scale(.85); opacity: .16; }
 }
-@keyframes mx-armsup {
+@keyframes mx-armsup-l {
   0%, 100% { transform: rotate(0); }
-  20%, 50% { transform: rotate(-70deg); }
+  20%, 50% { transform: rotate(14deg); }
+}
+@keyframes mx-armsup-r {
+  0%, 100% { transform: rotate(0); }
+  20%, 50% { transform: rotate(-14deg); }
 }
 
 /* encourage: eager little hops */
@@ -247,8 +251,8 @@ body {
 
 .maxi-celebrate { animation: mx-jump 2.4s cubic-bezier(.37,0,.63,1) 2; }
 .maxi-celebrate .mx-shadow { animation: mx-shadowjump 2.4s cubic-bezier(.37,0,.63,1) 2; }
-.maxi-celebrate .mx-armL { animation: mx-armsup 2.4s ease-out 2; }
-.maxi-celebrate .mx-armR { animation: mx-armsup 2.4s ease-out 2; }
+.maxi-celebrate .mx-armL { animation: mx-armsup-l 2.4s ease-out 2; }
+.maxi-celebrate .mx-armR { animation: mx-armsup-r 2.4s ease-out 2; }
 
 .maxi-guide_breathing .mx-body { animation: mx-deepbreath 8s cubic-bezier(.45,0,.55,1) infinite; }
 .maxi-guide_breathing .mx-head { animation: mx-headride 8s cubic-bezier(.45,0,.55,1) -0.6s infinite; }
