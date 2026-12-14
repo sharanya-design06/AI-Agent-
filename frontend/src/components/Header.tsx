@@ -37,10 +37,23 @@ function Logo() {
   return (
     <span className="flex items-center gap-2 text-xl font-extrabold text-maxi-800">
       <svg viewBox="0 0 200 200" className="size-8" aria-hidden="true">
-        <path d="M100 22c38 0 66 26 66 64 0 42-26 72-66 72s-66-30-66-72c0-38 28-64 66-64z" fill="#6f45dd" />
-        <circle cx="80" cy="92" r="8" fill="#fff" />
-        <circle cx="120" cy="92" r="8" fill="#fff" />
-        <path d="M86 116 q14 12 28 0" stroke="#fff" strokeWidth="7" fill="none" strokeLinecap="round" />
+        <defs>
+          <radialGradient id="logoBody" cx="36%" cy="25%" r="85%">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="80%" stopColor="#efecf8" />
+            <stop offset="100%" stopColor="#d6d0e9" />
+          </radialGradient>
+        </defs>
+        <line x1="100" y1="30" x2="100" y2="14" stroke="#c9c2e2" strokeWidth="10" strokeLinecap="round" />
+        <circle cx="100" cy="12" r="11" fill="#2abfae" />
+        <ellipse cx="100" cy="112" rx="78" ry="74" fill="url(#logoBody)" stroke="#c9c2e2" strokeWidth="5" />
+        <ellipse cx="72" cy="104" rx="11" ry="15" fill="#3b3650" />
+        <ellipse cx="128" cy="104" rx="11" ry="15" fill="#3b3650" />
+        <circle cx="76" cy="98" r="4" fill="#fff" />
+        <circle cx="132" cy="98" r="4" fill="#fff" />
+        <ellipse cx="52" cy="128" rx="12" ry="8" fill="#f6b8cb" opacity=".8" />
+        <ellipse cx="148" cy="128" rx="12" ry="8" fill="#f6b8cb" opacity=".8" />
+        <path d="M78 134 q22 20 44 0" stroke="#4b4660" strokeWidth="9" fill="none" strokeLinecap="round" />
       </svg>
       Maxi
     </span>

@@ -98,6 +98,16 @@ body {
 @keyframes maxi-pulse   { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
 @keyframes maxi-float   { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @keyframes maxi-guide   { 0% { transform: scale(.9); } 45% { transform: scale(1.12); } 55% { transform: scale(1.12); } 100% { transform: scale(.9); } }
+@keyframes maxi-heartbeat {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .65; transform: scale(.82); }
+}
+@keyframes maxi-arm-hello {
+  0%, 100% { transform: rotate(0); }
+  30% { transform: rotate(-42deg); }
+  55% { transform: rotate(-20deg); }
+  75% { transform: rotate(-38deg); }
+}
 
 .maxi-idle            { animation: maxi-breathe 4s ease-in-out infinite; }
 .maxi-greet           { animation: maxi-wave 1.2s ease-in-out 2; }
@@ -110,13 +120,25 @@ body {
 .maxi-rest            { animation: maxi-breathe 7s ease-in-out infinite; opacity: .85; }
 .maxi-thinking-dot    { animation: maxi-pulse 1.2s ease-in-out infinite; }
 
+/* living details: glowing heart-light and a waving arm when greeting */
+.maxi-heart {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: maxi-heartbeat 2.6s ease-in-out infinite;
+}
+.maxi-arm-left, .maxi-arm-right { transform-box: fill-box; transform-origin: 50% 18%; }
+.maxi-greet .maxi-arm-right,
+.maxi-celebrate .maxi-arm-right { animation: maxi-arm-hello 1.2s ease-in-out 2; }
+.maxi-celebrate .maxi-arm-left  { animation: maxi-arm-hello 1.2s ease-in-out 2 reverse; }
+
 /* Breathing exercise circle */
 @keyframes breath-circle { 0% { transform: scale(.55); } 45% { transform: scale(1); } 55% { transform: scale(1); } 100% { transform: scale(.55); } }
 .breath-animate { animation: breath-circle var(--breath-cycle, 12s) ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .maxi-idle, .maxi-greet, .maxi-listen, .maxi-think, .maxi-comfort, .maxi-encourage,
-  .maxi-celebrate, .maxi-guide_breathing, .maxi-rest, .breath-animate, .maxi-thinking-dot {
+  .maxi-celebrate, .maxi-guide_breathing, .maxi-rest, .breath-animate, .maxi-thinking-dot,
+  .maxi-heart, .maxi-arm-left, .maxi-arm-right {
     animation: none !important;
   }
 }
