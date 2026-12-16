@@ -114,7 +114,17 @@ npm audit --audit-level=high
 - [ci.yml](.github/workflows/ci.yml) runs lint, type-check, tests, `pip-audit` and `npm audit`
   on every push and pull request.
 - [firebase-deploy.yml](.github/workflows/firebase-deploy.yml) publishes the front-end demo to
-  Firebase Hosting on pushes to `main`.
+  Firebase Hosting. It runs **only when triggered by hand** (GitHub → Actions → *Deploy to Firebase
+  Hosting* → *Run workflow*), after the project owner has approved the change.
 
 Conventions: each phase is committed as `phase-N: <summary>`. Use the exact route, table, column,
 enum, role and error-code names from the specification.
+
+## Assumptions added during the build (continuing the spec's A-nn list)
+
+| ID   | Decision (by the project owner)                                                              |
+| ---- | -------------------------------------------------------------------------------------------- |
+| A-27 | The front end stays on **React 19**, although the spec's stack line says React 18.           |
+| A-28 | Charts stay as the small hand-written SVG components instead of **Recharts**.                |
+| A-29 | UI text moves to i18n **per feature**, as each page is connected to the real back end.       |
+| A-30 | Deployments are **manual and need the owner's approval** after each change.                  |

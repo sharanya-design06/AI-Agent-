@@ -1,8 +1,7 @@
 name: Deploy to Firebase Hosting
 
+# Manual only: the project owner approves every deployment (Actions > Run workflow).
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
