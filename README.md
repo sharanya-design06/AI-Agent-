@@ -154,3 +154,4 @@ enum, role and error-code names from the specification.
 | A-34 | After the password step, counsellors and admins hold a 10-minute, HttpOnly "password step done" cookie that works only for the 2FA endpoints. No session exists until the TOTP step succeeds. |
 | A-35 | `deletion_tombstones` moved from Phase 2 into Phase 1 because TC-16 requires the tombstone. `/me/export`, `/consents` and `/trusted-contact` stay in Phase 2 with their tables. |
 | A-36 | A wrong password on a sensitive action (change password, deactivate, delete) returns `400 VALIDATION_ERROR` with the field, not `401`, so the page can show it inline without ending the session. |
+| A-37 | The live Firebase site stays on the **Phase 0 demo** (mock data). The real front end is deployed together with the hosted API in Phase 8, because login cannot work without it. |
