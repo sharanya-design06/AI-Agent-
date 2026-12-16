@@ -31,14 +31,19 @@ export default function Health() {
           <h1 className="text-2xl font-extrabold text-maxi-900">System health</h1>
           <p className="text-sm text-ink/60">Last refreshed {refreshedAt.toLocaleTimeString()}</p>
         </div>
-        <button className="btn-secondary" onClick={() => setRefreshedAt(new Date())}>Refresh</button>
+        <button className="btn-secondary" onClick={() => setRefreshedAt(new Date())}>
+          Refresh
+        </button>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {CHECKS.map(c => {
+        {CHECKS.map((c) => {
           const s = STYLE[c.status]
           return (
-            <div key={c.name} className={`card ${c.status === 'fail' ? '!border-2 !border-crisis-500' : ''}`}>
+            <div
+              key={c.name}
+              className={`card ${c.status === 'fail' ? '!border-2 !border-crisis-500' : ''}`}
+            >
               <div className="flex items-center justify-between">
                 <h2 className="font-extrabold text-maxi-800">{c.name}</h2>
                 <span className={`chip ${s.chip}`}>

@@ -44,8 +44,21 @@ function Logo() {
             <stop offset="100%" stopColor="#d8d2dc" />
           </radialGradient>
         </defs>
-        <path d="M100 62 c-30 0 -56 28 -61 76 -4.5 44 24 80 61 80 s65.5 -36 61 -80 c-5 -48 -31 -76 -61 -76 z" fill="url(#logoBody)" stroke="#c9c2d2" strokeWidth="4" />
-        <ellipse cx="100" cy="46" rx="27" ry="21" fill="url(#logoBody)" stroke="#c9c2d2" strokeWidth="4" />
+        <path
+          d="M100 62 c-30 0 -56 28 -61 76 -4.5 44 24 80 61 80 s65.5 -36 61 -80 c-5 -48 -31 -76 -61 -76 z"
+          fill="url(#logoBody)"
+          stroke="#c9c2d2"
+          strokeWidth="4"
+        />
+        <ellipse
+          cx="100"
+          cy="46"
+          rx="27"
+          ry="21"
+          fill="url(#logoBody)"
+          stroke="#c9c2d2"
+          strokeWidth="4"
+        />
         <circle cx="91" cy="47" r="5" fill="#2e2a3d" />
         <circle cx="109" cy="47" r="5" fill="#2e2a3d" />
         <circle cx="100" cy="98" r="9" fill="#2abfae" />
@@ -64,17 +77,25 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-maxi-100 bg-cream/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3">
-        <Link to={role === 'guest' ? '/' : links[0].to} className="shrink-0 rounded-full focus-visible:outline-3 focus-visible:outline-maxi-500">
+        <Link
+          to={role === 'guest' ? '/' : links[0].to}
+          className="shrink-0 rounded-full focus-visible:outline-3 focus-visible:outline-maxi-500"
+        >
           <Logo />
         </Link>
 
-        <nav aria-label="Main" className="ml-4 hidden flex-1 items-center gap-1 overflow-x-auto lg:flex">
-          {links.map(l => (
+        <nav
+          aria-label="Main"
+          className="ml-4 hidden flex-1 items-center gap-1 overflow-x-auto lg:flex"
+        >
+          {links.map((l) => (
             <NavLink
               key={l.to}
               to={l.to}
               end={l.to === '/' || l.to === '/admin' || l.to === '/counsellor'}
-              className={({ isActive }) => `nav-link whitespace-nowrap ${isActive ? 'nav-link-active' : ''}`}
+              className={({ isActive }) =>
+                `nav-link whitespace-nowrap ${isActive ? 'nav-link-active' : ''}`
+              }
             >
               {l.label}
             </NavLink>
@@ -95,17 +116,25 @@ export default function Header() {
             Help Now
           </button>
           {role !== 'guest' ? (
-            <button onClick={() => { logout(); nav('/') }} className="btn-ghost hidden sm:inline-flex">
+            <button
+              onClick={() => {
+                logout()
+                nav('/')
+              }}
+              className="btn-ghost hidden sm:inline-flex"
+            >
               Log out
             </button>
           ) : (
-            <Link to="/login" className="btn-ghost hidden sm:inline-flex">Log in</Link>
+            <Link to="/login" className="btn-ghost hidden sm:inline-flex">
+              Log in
+            </Link>
           )}
           <button
             className="btn-ghost size-11 !min-h-0 !p-0 text-xl lg:hidden"
             aria-expanded={open}
             aria-label="Menu"
-            onClick={() => setOpen(o => !o)}
+            onClick={() => setOpen((o) => !o)}
           >
             ☰
           </button>
@@ -115,7 +144,7 @@ export default function Header() {
       {open && (
         <nav aria-label="Mobile" className="border-t border-maxi-100 bg-white px-4 py-3 lg:hidden">
           <div className="flex flex-col gap-1">
-            {links.map(l => (
+            {links.map((l) => (
               <NavLink
                 key={l.to}
                 to={l.to}
@@ -127,9 +156,20 @@ export default function Header() {
               </NavLink>
             ))}
             {role !== 'guest' ? (
-              <button onClick={() => { setOpen(false); logout(); nav('/') }} className="nav-link text-left">Log out</button>
+              <button
+                onClick={() => {
+                  setOpen(false)
+                  logout()
+                  nav('/')
+                }}
+                className="nav-link text-left"
+              >
+                Log out
+              </button>
             ) : (
-              <NavLink to="/login" onClick={() => setOpen(false)} className="nav-link">Log in</NavLink>
+              <NavLink to="/login" onClick={() => setOpen(false)} className="nav-link">
+                Log in
+              </NavLink>
             )}
           </div>
         </nav>

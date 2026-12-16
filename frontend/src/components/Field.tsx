@@ -8,10 +8,13 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
 
 export function Field({ label, error, hint, ...rest }: FieldProps) {
   const id = useId()
-  const describedBy = [error ? `${id}-err` : null, hint ? `${id}-hint` : null].filter(Boolean).join(' ') || undefined
+  const describedBy =
+    [error ? `${id}-err` : null, hint ? `${id}-hint` : null].filter(Boolean).join(' ') || undefined
   return (
     <div>
-      <label htmlFor={id} className="label">{label}</label>
+      <label htmlFor={id} className="label">
+        {label}
+      </label>
       <input
         id={id}
         aria-invalid={!!error}
@@ -19,13 +22,24 @@ export function Field({ label, error, hint, ...rest }: FieldProps) {
         className={`field ${error ? '!border-crisis-500' : ''}`}
         {...rest}
       />
-      {hint && <p id={`${id}-hint`} className="mt-1 text-xs text-ink/60">{hint}</p>}
-      {error && <p id={`${id}-err`} className="mt-1 text-xs font-bold text-crisis-700">{error}</p>}
+      {hint && (
+        <p id={`${id}-hint`} className="mt-1 text-xs text-ink/60">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-err`} className="mt-1 text-xs font-bold text-crisis-700">
+          {error}
+        </p>
+      )}
     </div>
   )
 }
 
-export function Checkbox({ label, ...rest }: { label: ReactNode } & InputHTMLAttributes<HTMLInputElement>) {
+export function Checkbox({
+  label,
+  ...rest
+}: { label: ReactNode } & InputHTMLAttributes<HTMLInputElement>) {
   const id = useId()
   return (
     <label htmlFor={id} className="flex cursor-pointer items-start gap-3 text-sm">
@@ -36,7 +50,11 @@ export function Checkbox({ label, ...rest }: { label: ReactNode } & InputHTMLAtt
 }
 
 export function Toggle({
-  label, description, checked, onChange, required = false,
+  label,
+  description,
+  checked,
+  onChange,
+  required = false,
 }: {
   label: string
   description?: string
@@ -63,7 +81,9 @@ export function Toggle({
         onClick={() => onChange?.(!checked)}
         className={`relative h-7 w-12 shrink-0 rounded-full transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-maxi-500 ${checked ? 'bg-calm-500' : 'bg-ink/20'} ${required ? 'opacity-60' : ''}`}
       >
-        <span className={`absolute top-1 size-5 rounded-full bg-white shadow transition-all ${checked ? 'left-6' : 'left-1'}`} />
+        <span
+          className={`absolute top-1 size-5 rounded-full bg-white shadow transition-all ${checked ? 'left-6' : 'left-1'}`}
+        />
       </button>
     </div>
   )

@@ -7,7 +7,8 @@ import { useApp } from '../../store'
 import type { MoodCheckin } from '../../types'
 
 export default function MoodCheckinDialog({
-  onClose, onSaved,
+  onClose,
+  onSaved,
 }: {
   onClose: () => void
   onSaved?: (m: MoodCheckin) => void
@@ -20,15 +21,27 @@ export default function MoodCheckinDialog({
   const [saved, setSaved] = useState<MoodCheckin | null>(null)
 
   const today = new Date().toDateString()
-  const todayCount = moods.filter(m => new Date(m.at).toDateString() === today).length
+  const todayCount = moods.filter((m) => new Date(m.at).toDateString() === today).length
 
   const toggleTag = (t: string) =>
-    setTags(ts => (ts.includes(t) ? ts.filter(x => x !== t) : ts.length < 3 ? [...ts, t] : ts))
+    setTags((ts) => (ts.includes(t) ? ts.filter((x) => x !== t) : ts.length < 3 ? [...ts, t] : ts))
 
   const save = () => {
-    if (!score) { setError('Pick a face first.'); return }
-    if (todayCount >= 5) { setError('You have already checked in 5 times today. See you tomorrow 💜'); return }
-    const m: MoodCheckin = { id: uid(), score, note: note.trim() || undefined, tags, at: new Date().toISOString() }
+    if (!score) {
+      setError('Pick a face first.')
+      return
+    }
+    if (todayCount >= 5) {
+      setError('You have already checked in 5 times today. See you tomorrow 💜')
+      return
+    }
+    const m: MoodCheckin = {
+      id: uid(),
+      score,
+      note: note.trim() || undefined,
+      tags,
+      at: new Date().toISOString(),
+    }
     set('moods', [...moods, m])
     setSaved(m)
     onSaved?.(m)
@@ -42,14 +55,22 @@ export default function MoodCheckinDialog({
         </p>
         {saved.score <= 2 && (
           <div className="mt-4 rounded-2xl bg-calm-50 p-4">
-            <p className="text-sm font-bold text-calm-700">Sounds like a heavy moment. Want to try something gentle?</p>
+            <p className="text-sm font-bold text-calm-700">
+              Sounds like a heavy moment. Want to try something gentle?
+            </p>
             <div className="mt-3 flex gap-2">
-              <Link to="/coping/breathing" className="btn-calm flex-1">Breathe</Link>
-              <Link to="/coping/grounding" className="btn-secondary flex-1">Ground</Link>
+              <Link to="/coping/breathing" className="btn-calm flex-1">
+                Breathe
+              </Link>
+              <Link to="/coping/grounding" className="btn-secondary flex-1">
+                Ground
+              </Link>
             </div>
           </div>
         )}
-        <button className="btn-primary mt-4 w-full" onClick={onClose}>Done</button>
+        <button className="btn-primary mt-4 w-full" onClick={onClose}>
+          Done
+        </button>
       </Modal>
     )
   }
@@ -57,15 +78,23 @@ export default function MoodCheckinDialog({
   return (
     <Modal title="How are you feeling?" onClose={onClose}>
       <div className="space-y-5">
-        <MoodFaces value={score} onChange={s => { setScore(s); setError('') }} />
+        <MoodFaces
+          value={score}
+          onChange={(s) => {
+            setScore(s)
+            setError('')
+          }}
+        />
         <div>
-          <label htmlFor="mood-note" className="label">Add a note (optional)</label>
+          <label htmlFor="mood-note" className="label">
+            Add a note (optional)
+          </label>
           <textarea
             id="mood-note"
             className="field min-h-20 resize-y"
             maxLength={280}
             value={note}
-            onChange={e => setNote(e.target.value)}
+            onChange={(e) => setNote(e.target.value)}
             placeholder="What’s on your mind?"
           />
           <p className="mt-1 text-right text-xs text-ink/40">{note.length}/280</p>
@@ -73,7 +102,7 @@ export default function MoodCheckinDialog({
         <fieldset>
           <legend className="label">Tags (up to 3)</legend>
           <div className="flex flex-wrap gap-2">
-            {MOOD_TAGS.map(t => (
+            {MOOD_TAGS.map((t) => (
               <button
                 key={t}
                 aria-pressed={tags.includes(t)}
@@ -85,10 +114,21 @@ export default function MoodCheckinDialog({
             ))}
           </div>
         </fieldset>
-        {error && <p aria-live="polite" className="rounded-2xl bg-crisis-50 px-4 py-2 text-sm font-bold text-crisis-700">{error}</p>}
+        {error && (
+          <p
+            aria-live="polite"
+            className="rounded-2xl bg-crisis-50 px-4 py-2 text-sm font-bold text-crisis-700"
+          >
+            {error}
+          </p>
+        )}
         <div className="flex gap-3">
-          <button className="btn-ghost flex-1" onClick={onClose}>Cancel</button>
-          <button className="btn-primary flex-1" onClick={save}>Save</button>
+          <button className="btn-ghost flex-1" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn-primary flex-1" onClick={save}>
+            Save
+          </button>
         </div>
       </div>
     </Modal>

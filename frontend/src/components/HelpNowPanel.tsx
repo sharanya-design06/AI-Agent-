@@ -19,24 +19,35 @@ export default function HelpNowPanel() {
         <a href="tel:112" className="btn-danger w-full !justify-between">
           Call emergency services <span className="text-lg">112</span>
         </a>
-        {role === 'user' && (
-          trustedContact ? (
+        {role === 'user' &&
+          (trustedContact ? (
             <div className="grid grid-cols-2 gap-3">
-              <a href={`tel:${trustedContact.phone}`} className="btn-secondary">Call {trustedContact.name}</a>
-              <a href={`sms:${trustedContact.phone}`} className="btn-secondary">Message {trustedContact.name}</a>
+              <a href={`tel:${trustedContact.phone}`} className="btn-secondary">
+                Call {trustedContact.name}
+              </a>
+              <a href={`sms:${trustedContact.phone}`} className="btn-secondary">
+                Message {trustedContact.name}
+              </a>
             </div>
           ) : (
             <p className="rounded-2xl bg-maxi-50 p-3 text-sm">
               No trusted contact saved yet.{' '}
-              <Link to="/settings" onClick={close} className="link">Add one in Settings</Link>
+              <Link to="/settings" onClick={close} className="link">
+                Add one in Settings
+              </Link>
             </p>
-          )
-        )}
-        <Link to={role === 'user' ? '/coping/grounding' : '/help'} onClick={close} className="btn-calm w-full">
+          ))}
+        <Link
+          to={role === 'user' ? '/coping/grounding' : '/help'}
+          onClick={close}
+          className="btn-calm w-full"
+        >
           Start 5-4-3-2-1 grounding
         </Link>
       </div>
-      <button onClick={close} className="btn-ghost mt-4 w-full">Close</button>
+      <button onClick={close} className="btn-ghost mt-4 w-full">
+        Close
+      </button>
     </Modal>
   )
 }

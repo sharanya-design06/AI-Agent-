@@ -16,7 +16,10 @@ function MiniBreathing() {
           {running ? 'In… hold… out' : 'Ready'}
         </div>
       </div>
-      <button onClick={() => setRunning(r => !r)} className={running ? 'btn-secondary' : 'btn-calm'}>
+      <button
+        onClick={() => setRunning((r) => !r)}
+        className={running ? 'btn-secondary' : 'btn-calm'}
+      >
         {running ? 'Stop' : 'Start breathing'}
       </button>
     </div>
@@ -36,18 +39,39 @@ function MiniGrounding() {
   return (
     <div className="card text-center">
       <h2 className="font-extrabold text-maxi-800">5-4-3-2-1 grounding</h2>
-      <p className="mt-1 text-sm text-ink/60">Bring yourself back to the present, one sense at a time.</p>
-      <div className="my-6 flex h-40 items-center justify-center rounded-2xl bg-maxi-50 px-4 text-lg font-extrabold text-maxi-800" aria-live="polite">
-        {step === -1 ? 'Tap start when you are ready' : step >= GROUND_STEPS.length ? 'Well done. You did it. 💜' : GROUND_STEPS[step]}
+      <p className="mt-1 text-sm text-ink/60">
+        Bring yourself back to the present, one sense at a time.
+      </p>
+      <div
+        className="my-6 flex h-40 items-center justify-center rounded-2xl bg-maxi-50 px-4 text-lg font-extrabold text-maxi-800"
+        aria-live="polite"
+      >
+        {step === -1
+          ? 'Tap start when you are ready'
+          : step >= GROUND_STEPS.length
+            ? 'Well done. You did it. 💜'
+            : GROUND_STEPS[step]}
       </div>
       {step === -1 ? (
-        <button onClick={() => setStep(0)} className="btn-calm">Start grounding</button>
+        <button onClick={() => setStep(0)} className="btn-calm">
+          Start grounding
+        </button>
       ) : step >= GROUND_STEPS.length ? (
-        <button onClick={() => setStep(-1)} className="btn-secondary">Start again</button>
+        <button onClick={() => setStep(-1)} className="btn-secondary">
+          Start again
+        </button>
       ) : (
         <div className="flex justify-center gap-3">
-          <button onClick={() => setStep(s => s - 1)} className="btn-secondary" disabled={step === 0}>Back</button>
-          <button onClick={() => setStep(s => s + 1)} className="btn-primary">Next</button>
+          <button
+            onClick={() => setStep((s) => s - 1)}
+            className="btn-secondary"
+            disabled={step === 0}
+          >
+            Back
+          </button>
+          <button onClick={() => setStep((s) => s + 1)} className="btn-primary">
+            Next
+          </button>
         </div>
       )}
     </div>
@@ -59,7 +83,9 @@ export default function Help() {
     <div className="mx-auto max-w-3xl space-y-6">
       <header className="text-center">
         <h1 className="text-3xl font-extrabold text-maxi-900">You deserve support, right now</h1>
-        <p className="mt-2 text-ink/70">No account needed. This page works even when you are offline.</p>
+        <p className="mt-2 text-ink/70">
+          No account needed. This page works even when you are offline.
+        </p>
       </header>
 
       <section aria-label="Emergency contacts" className="grid gap-3 sm:grid-cols-2">
@@ -81,7 +107,9 @@ export default function Help() {
       </div>
 
       <p className="text-center text-sm text-ink/60">
-        <Link to="/" className="link">← Back to Maxi</Link>
+        <Link to="/" className="link">
+          ← Back to Maxi
+        </Link>
       </p>
     </div>
   )

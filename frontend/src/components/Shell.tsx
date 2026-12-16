@@ -1,11 +1,15 @@
 import { Link, Outlet } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import Header from './Header'
 import HelpNowPanel from './HelpNowPanel'
 
 export function Disclaimer({ className = '' }: { className?: string }) {
+  const { t } = useTranslation()
   return (
-    <p className={`rounded-2xl bg-maxi-100 px-4 py-2 text-center text-sm font-bold text-maxi-800 ${className}`}>
-      Maxi is an AI companion, not a doctor or therapist.
+    <p
+      className={`rounded-2xl bg-maxi-100 px-4 py-2 text-center text-sm font-bold text-maxi-800 ${className}`}
+    >
+      {t('disclaimer')}
     </p>
   )
 }
@@ -18,9 +22,22 @@ export default function Shell() {
         <Outlet />
       </main>
       <footer className="border-t border-maxi-100 py-6 text-center text-xs text-ink/50">
-        <p>Maxi is an AI companion, not a doctor or therapist. In a crisis call Tele-MANAS 14416 or 112.</p>
+        <p>
+          Maxi is an AI companion, not a doctor or therapist. In a crisis call Tele-MANAS 14416 or
+          112.
+        </p>
         <p className="mt-1">
-          <Link to="/privacy" className="link">Privacy</Link> · <Link to="/terms" className="link">Terms</Link> · <Link to="/about" className="link">Safety</Link>
+          <Link to="/privacy" className="link">
+            Privacy
+          </Link>{' '}
+          ·{' '}
+          <Link to="/terms" className="link">
+            Terms
+          </Link>{' '}
+          ·{' '}
+          <Link to="/about" className="link">
+            Safety
+          </Link>
         </p>
       </footer>
       <HelpNowPanel />

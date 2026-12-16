@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import Companion from '../../components/Companion'
+import Companion from '../../companion/Companion'
 import { useApp } from '../../store'
 import { uid } from '../../mock'
 import type { ChatMessage, CompanionAction } from '../../types'
@@ -17,17 +17,21 @@ const REPLIES = [
 
 function mockReply(text: string, i: number): { msg: ChatMessage; action: CompanionAction } {
   const lower = text.toLowerCase()
-  if (CRISIS_WORDS.some(w => lower.includes(w))) {
+  if (CRISIS_WORDS.some((w) => lower.includes(w))) {
     return {
       action: 'comfort',
       msg: {
-        id: uid(), from: 'maxi', at: new Date().toISOString(),
+        id: uid(),
+        from: 'maxi',
+        at: new Date().toISOString(),
         text: '',
-        cards: [{
-          kind: 'crisis',
-          title: 'You matter, and help is available right now',
-          body: 'It sounds like you are going through something really hard. Please reach out to someone who can support you right now.',
-        }],
+        cards: [
+          {
+            kind: 'crisis',
+            title: 'You matter, and help is available right now',
+            body: 'It sounds like you are going through something really hard. Please reach out to someone who can support you right now.',
+          },
+        ],
       },
     }
   }
@@ -35,14 +39,18 @@ function mockReply(text: string, i: number): { msg: ChatMessage; action: Compani
     return {
       action: 'encourage',
       msg: {
-        id: uid(), from: 'maxi', at: new Date().toISOString(),
+        id: uid(),
+        from: 'maxi',
+        at: new Date().toISOString(),
         text: 'I can set that up for you. Does this look right?',
-        cards: [{
-          kind: 'proposal',
-          title: 'Create reminder?',
-          body: 'Reminder · tomorrow 6:00 pm',
-          proposal: { summary: '“Submit the lab record” — tomorrow at 18:00, no repeat' },
-        }],
+        cards: [
+          {
+            kind: 'proposal',
+            title: 'Create reminder?',
+            body: 'Reminder · tomorrow 6:00 pm',
+            proposal: { summary: '“Submit the lab record” — tomorrow at 18:00, no repeat' },
+          },
+        ],
       },
     }
   }
@@ -50,20 +58,29 @@ function mockReply(text: string, i: number): { msg: ChatMessage; action: Compani
     return {
       action: 'comfort',
       msg: {
-        id: uid(), from: 'maxi', at: new Date().toISOString(),
+        id: uid(),
+        from: 'maxi',
+        at: new Date().toISOString(),
         text: 'Exam stress is really common and really tiring. Your feelings make sense.',
-        cards: [{
-          kind: 'suggestion',
-          title: 'Try box breathing (3 min)',
-          body: 'A short reset can lower the pressure before you get back to studying.',
-          action: { label: 'Start breathing', to: '/coping/breathing' },
-        }],
+        cards: [
+          {
+            kind: 'suggestion',
+            title: 'Try box breathing (3 min)',
+            body: 'A short reset can lower the pressure before you get back to studying.',
+            action: { label: 'Start breathing', to: '/coping/breathing' },
+          },
+        ],
       },
     }
   }
   return {
     action: 'encourage',
-    msg: { id: uid(), from: 'maxi', at: new Date().toISOString(), text: REPLIES[i % REPLIES.length] },
+    msg: {
+      id: uid(),
+      from: 'maxi',
+      at: new Date().toISOString(),
+      text: REPLIES[i % REPLIES.length],
+    },
   }
 }
 
@@ -71,17 +88,32 @@ function CrisisCard() {
   const { trustedContact } = useApp()
   return (
     <div role="alert" className="rounded-3xl border-2 border-crisis-500 bg-crisis-50 p-4">
-      <p className="font-extrabold text-crisis-700">You matter, and help is available right now 💜</p>
+      <p className="font-extrabold text-crisis-700">
+        You matter, and help is available right now 💜
+      </p>
       <p className="mt-1 text-sm text-ink/80">
-        It sounds like you’re going through something really hard. Please reach out — you don’t have to handle this alone.
+        It sounds like you’re going through something really hard. Please reach out — you don’t have
+        to handle this alone.
       </p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        <a href="tel:14416" className="btn-danger">Call Tele-MANAS 14416</a>
-        <a href="tel:112" className="btn-danger">Call 112</a>
-        {trustedContact && <a href={`tel:${trustedContact.phone}`} className="btn-secondary">Call {trustedContact.name}</a>}
-        <Link to="/coping/grounding" className="btn-calm">Try grounding together</Link>
+        <a href="tel:14416" className="btn-danger">
+          Call Tele-MANAS 14416
+        </a>
+        <a href="tel:112" className="btn-danger">
+          Call 112
+        </a>
+        {trustedContact && (
+          <a href={`tel:${trustedContact.phone}`} className="btn-secondary">
+            Call {trustedContact.name}
+          </a>
+        )}
+        <Link to="/coping/grounding" className="btn-calm">
+          Try grounding together
+        </Link>
       </div>
-      <p className="mt-2 text-xs text-ink/50">This message was not stored and was not sent to the AI.</p>
+      <p className="mt-2 text-xs text-ink/50">
+        This message was not stored and was not sent to the AI.
+      </p>
     </div>
   )
 }
@@ -92,9 +124,12 @@ function Bubble({ m }: { m: ChatMessage }) {
     <div className={`flex ${m.from === 'user' ? 'justify-end' : 'justify-start'}`}>
       <div className={`max-w-[85%] space-y-2 ${m.from === 'user' ? 'items-end' : ''}`}>
         {m.text && (
-          <p className={`rounded-3xl px-4 py-2.5 text-sm leading-relaxed ${m.from === 'user'
-            ? 'rounded-br-md bg-maxi-600 text-white'
-            : 'rounded-bl-md bg-white shadow-soft'}`}
+          <p
+            className={`rounded-3xl px-4 py-2.5 text-sm leading-relaxed ${
+              m.from === 'user'
+                ? 'rounded-br-md bg-maxi-600 text-white'
+                : 'rounded-bl-md bg-white shadow-soft'
+            }`}
           >
             {m.text}
           </p>
@@ -106,7 +141,11 @@ function Bubble({ m }: { m: ChatMessage }) {
               <div className="rounded-3xl border-2 border-calm-200 bg-calm-50 p-4">
                 <p className="font-bold text-calm-700">{c.title}</p>
                 <p className="mt-0.5 text-sm text-ink/70">{c.body}</p>
-                {c.action && <Link to={c.action.to} className="btn-calm mt-3">{c.action.label}</Link>}
+                {c.action && (
+                  <Link to={c.action.to} className="btn-calm mt-3">
+                    {c.action.label}
+                  </Link>
+                )}
               </div>
             )}
             {c.kind === 'proposal' && (
@@ -114,14 +153,25 @@ function Bubble({ m }: { m: ChatMessage }) {
                 <p className="font-bold text-maxi-800">{c.title}</p>
                 <p className="mt-0.5 text-sm text-ink/70">{c.proposal?.summary}</p>
                 {resolved ? (
-                  <p className="mt-3 text-sm font-bold text-calm-700" aria-live="polite">{resolved}</p>
+                  <p className="mt-3 text-sm font-bold text-calm-700" aria-live="polite">
+                    {resolved}
+                  </p>
                 ) : (
                   <div className="mt-3 flex gap-2">
-                    <button className="btn-primary flex-1" onClick={() => setResolved('✓ Reminder created')}>Confirm</button>
-                    <button className="btn-ghost flex-1" onClick={() => setResolved('Dismissed')}>Dismiss</button>
+                    <button
+                      className="btn-primary flex-1"
+                      onClick={() => setResolved('✓ Reminder created')}
+                    >
+                      Confirm
+                    </button>
+                    <button className="btn-ghost flex-1" onClick={() => setResolved('Dismissed')}>
+                      Dismiss
+                    </button>
                   </div>
                 )}
-                <p className="mt-2 text-xs text-ink/50">Nothing is saved until you confirm. Expires in 24 h.</p>
+                <p className="mt-2 text-xs text-ink/50">
+                  Nothing is saved until you confirm. Expires in 24 h.
+                </p>
               </div>
             )}
           </div>
@@ -133,10 +183,14 @@ function Bubble({ m }: { m: ChatMessage }) {
 
 export default function Home() {
   const { consents, reminders, todos, companionAction, set, displayName } = useApp()
-  const [messages, setMessages] = useState<ChatMessage[]>([{
-    id: uid(), from: 'maxi', at: new Date().toISOString(),
-    text: `Hey ${displayName} 👋 I’m here. How is your day going?`,
-  }])
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: uid(),
+      from: 'maxi',
+      at: new Date().toISOString(),
+      text: `Hey ${displayName} 👋 I’m here. How is your day going?`,
+    },
+  ])
   const [input, setInput] = useState('')
   const [pending, setPending] = useState(false)
   const [recording, setRecording] = useState(false)
@@ -146,7 +200,9 @@ export default function Home() {
   const replyCount = useRef(0)
   const endRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }, [messages, pending])
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }, [messages, pending])
 
   // listen while typing
   useEffect(() => {
@@ -161,13 +217,13 @@ export default function Home() {
   const send = () => {
     const text = input.trim()
     if (!text || pending) return
-    setMessages(ms => [...ms, { id: uid(), from: 'user', text, at: new Date().toISOString() }])
+    setMessages((ms) => [...ms, { id: uid(), from: 'user', text, at: new Date().toISOString() }])
     setInput('')
     setPending(true)
     set('companionAction', 'think')
     setTimeout(() => {
       const { msg, action } = mockReply(text, replyCount.current++)
-      setMessages(ms => [...ms, msg])
+      setMessages((ms) => [...ms, msg])
       set('companionAction', action)
       setPending(false)
     }, 1100)
@@ -185,8 +241,8 @@ export default function Home() {
     }
   }
 
-  const todayReminders = reminders.filter(r => r.status === 'active').slice(0, 3)
-  const openTodos = todos.filter(t => !t.completedAt).slice(0, 3)
+  const todayReminders = reminders.filter((r) => r.status === 'active').slice(0, 3)
+  const openTodos = todos.filter((t) => !t.completedAt).slice(0, 3)
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -203,24 +259,38 @@ export default function Home() {
         {!consents.ai_chat && (
           <div className="mb-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm">
             AI chat is switched off. Turn it on in the{' '}
-            <Link to="/privacy-centre" className="link">Privacy centre</Link> — everything else keeps working meanwhile.
+            <Link to="/privacy-centre" className="link">
+              Privacy centre
+            </Link>{' '}
+            — everything else keeps working meanwhile.
           </div>
         )}
 
         <div aria-live="polite" className="flex-1 space-y-3 overflow-y-auto pb-3">
-          {messages.map(m => <Bubble key={m.id} m={m} />)}
+          {messages.map((m) => (
+            <Bubble key={m.id} m={m} />
+          ))}
           {pending && (
             <div className="flex items-center gap-1.5 pl-2" aria-label="Maxi is thinking">
-              {[0, 1, 2].map(i => (
-                <span key={i} className="maxi-thinking-dot size-2 rounded-full bg-maxi-400" style={{ animationDelay: `${i * 0.2}s` }} />
+              {[0, 1, 2].map((i) => (
+                <span
+                  key={i}
+                  className="maxi-thinking-dot size-2 rounded-full bg-maxi-400"
+                  style={{ animationDelay: `${i * 0.2}s` }}
+                />
               ))}
             </div>
           )}
           {voiceNote && (
             <div className="rounded-3xl border-2 border-calm-200 bg-calm-50 p-4 text-sm">
               🎙️ {voiceNote}{' '}
-              <Link to="/coping/breathing" className="link">Start breathing</Link>
-              <p className="mt-1 text-xs text-ink/50">Audio is analysed in memory only, never stored. This label is listed in your Privacy centre.</p>
+              <Link to="/coping/breathing" className="link">
+                Start breathing
+              </Link>
+              <p className="mt-1 text-xs text-ink/50">
+                Audio is analysed in memory only, never stored. This label is listed in your Privacy
+                centre.
+              </p>
             </div>
           )}
           <div ref={endRef} />
@@ -239,7 +309,9 @@ export default function Home() {
                 🎙️
               </button>
             )}
-            <label htmlFor="chat-input" className="sr-only">Message Maxi</label>
+            <label htmlFor="chat-input" className="sr-only">
+              Message Maxi
+            </label>
             <textarea
               id="chat-input"
               rows={1}
@@ -248,14 +320,27 @@ export default function Home() {
               placeholder={consents.ai_chat ? 'Tell Maxi what’s on your mind…' : 'AI chat is off'}
               disabled={!consents.ai_chat}
               value={input}
-              onChange={e => setInput(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault()
+                  send()
+                }
+              }}
             />
-            <button onClick={send} disabled={!input.trim() || pending || !consents.ai_chat} className="btn-primary shrink-0">
+            <button
+              onClick={send}
+              disabled={!input.trim() || pending || !consents.ai_chat}
+              className="btn-primary shrink-0"
+            >
               Send
             </button>
           </div>
-          {recording && <p className="mt-1.5 text-xs font-bold text-crisis-700" aria-live="polite">Recording… tap the mic again to stop (max 15 s)</p>}
+          {recording && (
+            <p className="mt-1.5 text-xs font-bold text-crisis-700" aria-live="polite">
+              Recording… tap the mic again to stop (max 15 s)
+            </p>
+          )}
         </div>
       </section>
 
@@ -266,34 +351,51 @@ export default function Home() {
             <p className="font-extrabold text-maxi-900">Daily check-in 🌤️</p>
             <p className="mt-0.5 text-sm text-ink/70">Ten seconds for future you.</p>
             <div className="mt-3 flex gap-2">
-              <button className="btn-primary flex-1" onClick={() => setShowCheckin(true)}>Check in</button>
-              <button className="btn-ghost" onClick={() => setMoodPromptDismissed(true)}>Later</button>
+              <button className="btn-primary flex-1" onClick={() => setShowCheckin(true)}>
+                Check in
+              </button>
+              <button className="btn-ghost" onClick={() => setMoodPromptDismissed(true)}>
+                Later
+              </button>
             </div>
           </div>
         )}
 
         <nav aria-label="Quick actions" className="grid grid-cols-2 gap-2">
-          <button onClick={() => setShowCheckin(true)} className="btn-secondary">😊 Check in</button>
-          <Link to="/coping/breathing" className="btn-secondary">🫁 Breathe</Link>
-          <Link to="/coping/grounding" className="btn-secondary">🌱 Ground</Link>
-          <Link to="/journal/new" className="btn-secondary">📓 Journal</Link>
+          <button onClick={() => setShowCheckin(true)} className="btn-secondary">
+            😊 Check in
+          </button>
+          <Link to="/coping/breathing" className="btn-secondary">
+            🫁 Breathe
+          </Link>
+          <Link to="/coping/grounding" className="btn-secondary">
+            🌱 Ground
+          </Link>
+          <Link to="/journal/new" className="btn-secondary">
+            📓 Journal
+          </Link>
         </nav>
 
         <div className="card">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-extrabold text-maxi-800">Today’s reminders</h2>
-            <Link to="/assistant/reminders" className="link text-xs">All →</Link>
+            <Link to="/assistant/reminders" className="link text-xs">
+              All →
+            </Link>
           </div>
           {todayReminders.length === 0 ? (
             <p className="text-sm text-ink/50">Nothing scheduled. Enjoy the quiet 🙂</p>
           ) : (
             <ul className="space-y-2 text-sm">
-              {todayReminders.map(r => (
+              {todayReminders.map((r) => (
                 <li key={r.id} className="flex items-center gap-2">
                   <span aria-hidden="true">{r.kind === 'alarm' ? '⏰' : '🔔'}</span>
                   <span className="flex-1">{r.text}</span>
                   <span className="text-xs text-ink/50">
-                    {new Date(r.remindAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    {new Date(r.remindAt).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
                   </span>
                 </li>
               ))}
@@ -304,15 +406,19 @@ export default function Home() {
         <div className="card">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-extrabold text-maxi-800">Open to-dos</h2>
-            <Link to="/assistant/todos" className="link text-xs">All →</Link>
+            <Link to="/assistant/todos" className="link text-xs">
+              All →
+            </Link>
           </div>
           {openTodos.length === 0 ? (
             <p className="text-sm text-ink/50">All clear! 🎉</p>
           ) : (
             <ul className="space-y-2 text-sm">
-              {openTodos.map(t => (
+              {openTodos.map((t) => (
                 <li key={t.id} className="flex items-center gap-2">
-                  <span className={`size-2 shrink-0 rounded-full ${t.priority === 'high' ? 'bg-crisis-500' : t.priority === 'normal' ? 'bg-maxi-400' : 'bg-ink/30'}`} />
+                  <span
+                    className={`size-2 shrink-0 rounded-full ${t.priority === 'high' ? 'bg-crisis-500' : t.priority === 'normal' ? 'bg-maxi-400' : 'bg-ink/30'}`}
+                  />
                   <span className="flex-1">{t.title}</span>
                   {t.dueAt && (
                     <span className="text-xs text-ink/50">
@@ -329,7 +435,12 @@ export default function Home() {
       {showCheckin && (
         <MoodCheckinDialog
           onClose={() => setShowCheckin(false)}
-          onSaved={m => set('companionAction', m.score <= 2 ? 'comfort' : m.score === 3 ? 'encourage' : 'celebrate')}
+          onSaved={(m) =>
+            set(
+              'companionAction',
+              m.score <= 2 ? 'comfort' : m.score === 3 ? 'encourage' : 'celebrate',
+            )
+          }
         />
       )}
     </div>

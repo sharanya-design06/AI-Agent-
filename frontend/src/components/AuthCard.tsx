@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react'
-import Companion from './Companion'
+import Companion from '../companion/Companion'
 import type { CompanionAction } from '../types'
 
 /** Centered card layout shared by the auth / token pages. */
 export default function AuthCard({
-  title, subtitle, children, action = 'idle',
+  title,
+  subtitle,
+  children,
+  action = 'idle',
 }: {
   title: string
   subtitle?: string

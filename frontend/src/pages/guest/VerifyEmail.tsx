@@ -10,20 +10,26 @@ export default function VerifyEmail({ sent = false }: { sent?: boolean }) {
 
   useEffect(() => {
     if (cooldown <= 0) return
-    const t = setInterval(() => setCooldown(c => c - 1), 1000)
+    const t = setInterval(() => setCooldown((c) => c - 1), 1000)
     return () => clearInterval(t)
   }, [cooldown])
 
   if (!sent && token) {
     return (
       <AuthCard title="Email verified ✅" subtitle="Your account is ready." action="celebrate">
-        <Link to="/login" className="btn-primary w-full">Go to login</Link>
+        <Link to="/login" className="btn-primary w-full">
+          Go to login
+        </Link>
       </AuthCard>
     )
   }
 
   return (
-    <AuthCard title="Check your email 📬" subtitle="We sent a verification link. It expires in 24 hours." action="idle">
+    <AuthCard
+      title="Check your email 📬"
+      subtitle="We sent a verification link. It expires in 24 hours."
+      action="idle"
+    >
       <div className="space-y-3">
         <button
           className="btn-secondary w-full"
@@ -32,7 +38,9 @@ export default function VerifyEmail({ sent = false }: { sent?: boolean }) {
         >
           {cooldown > 0 ? `Resend available in ${cooldown}s` : 'Resend email'}
         </button>
-        <Link to="/login" className="btn-ghost w-full">Go to login</Link>
+        <Link to="/login" className="btn-ghost w-full">
+          Go to login
+        </Link>
       </div>
       <p className="mt-4 text-center text-xs text-ink/50">
         Did the link expire? Use Resend to get a fresh one.

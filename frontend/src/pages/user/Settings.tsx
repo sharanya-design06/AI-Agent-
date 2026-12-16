@@ -28,16 +28,24 @@ export default function Settings() {
     app.set('timeZone', tz)
     app.set('muted', !sound)
     app.setConsent('push_notifications', push)
-    app.set('trustedContact', contact.name && contact.phone
-      ? { name: contact.name, phone: contact.phone, relationship: contact.relationship || undefined }
-      : null)
+    app.set(
+      'trustedContact',
+      contact.name && contact.phone
+        ? {
+            name: contact.name,
+            phone: contact.phone,
+            relationship: contact.relationship || undefined,
+          }
+        : null,
+    )
     setToast(true)
     setTimeout(() => setToast(false), 1800)
   }
 
   const changePw = () => {
     if (!pw.current) return setPwMsg({ ok: false, text: 'Enter your current password.' })
-    if (pw.next.length < 10) return setPwMsg({ ok: false, text: 'New password must be at least 10 characters.' })
+    if (pw.next.length < 10)
+      return setPwMsg({ ok: false, text: 'New password must be at least 10 characters.' })
     if (pw.next !== pw.confirm) return setPwMsg({ ok: false, text: 'New passwords do not match.' })
     setPw({ current: '', next: '', confirm: '' })
     setPwMsg({ ok: true, text: 'Password changed. Other sessions have been signed out.' })
@@ -49,10 +57,18 @@ export default function Settings() {
 
       <section className="card space-y-4" aria-label="Profile">
         <h2 className="font-extrabold text-maxi-800">Profile</h2>
-        <Field label="Display name" maxLength={40} value={name} onChange={e => setName(e.target.value)} hint="Only you ever see this." />
-        <Field label="Time zone" value={tz} onChange={e => setTz(e.target.value)} />
+        <Field
+          label="Display name"
+          maxLength={40}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          hint="Only you ever see this."
+        />
+        <Field label="Time zone" value={tz} onChange={(e) => setTz(e.target.value)} />
         <div>
-          <label htmlFor="s-lang" className="label">Language</label>
+          <label htmlFor="s-lang" className="label">
+            Language
+          </label>
           <select id="s-lang" className="field" value={lang} disabled>
             <option>English</option>
             <option disabled>हिन्दी (coming soon)</option>
@@ -63,14 +79,24 @@ export default function Settings() {
       <section className="card" aria-label="Sound and notifications">
         <h2 className="font-extrabold text-maxi-800">Sound & notifications</h2>
         <div className="divide-y divide-maxi-100">
-          <Toggle label="Companion sound" description="Maxi’s short voice clips." checked={sound} onChange={setSound} />
-          <Toggle label="Push notifications" description="Reminders, alarms and routine prompts on this device." checked={push} onChange={setPush} />
+          <Toggle
+            label="Companion sound"
+            description="Maxi’s short voice clips."
+            checked={sound}
+            onChange={setSound}
+          />
+          <Toggle
+            label="Push notifications"
+            description="Reminders, alarms and routine prompts on this device."
+            checked={push}
+            onChange={setPush}
+          />
           {push && (
             <div className="py-3">
               <Checkbox
                 label="Show the reminder text inside notifications (off = just “You have a reminder”)"
                 checked={pushText}
-                onChange={e => setPushText(e.target.checked)}
+                onChange={(e) => setPushText(e.target.checked)}
               />
             </div>
           )}
@@ -79,50 +105,113 @@ export default function Settings() {
 
       <section className="card space-y-4" aria-label="Trusted contact">
         <h2 className="font-extrabold text-maxi-800">Trusted contact</h2>
-        <p className="text-sm text-ink/60">One person you trust, shown in Help Now. Maxi never contacts them by itself.</p>
-        <Field label="Name" maxLength={60} value={contact.name} onChange={e => setContact(c => ({ ...c, name: e.target.value }))} />
-        <Field label="Phone" type="tel" value={contact.phone} onChange={e => setContact(c => ({ ...c, phone: e.target.value }))} hint="Stored as +91… for Indian numbers." />
-        <Field label="Relationship (optional)" maxLength={30} value={contact.relationship} onChange={e => setContact(c => ({ ...c, relationship: e.target.value }))} />
+        <p className="text-sm text-ink/60">
+          One person you trust, shown in Help Now. Maxi never contacts them by itself.
+        </p>
+        <Field
+          label="Name"
+          maxLength={60}
+          value={contact.name}
+          onChange={(e) => setContact((c) => ({ ...c, name: e.target.value }))}
+        />
+        <Field
+          label="Phone"
+          type="tel"
+          value={contact.phone}
+          onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value }))}
+          hint="Stored as +91… for Indian numbers."
+        />
+        <Field
+          label="Relationship (optional)"
+          maxLength={30}
+          value={contact.relationship}
+          onChange={(e) => setContact((c) => ({ ...c, relationship: e.target.value }))}
+        />
       </section>
 
-      <button className="btn-primary w-full" onClick={save}>Save settings</button>
+      <button className="btn-primary w-full" onClick={save}>
+        Save settings
+      </button>
 
       <section className="card space-y-4" aria-label="Change password">
         <h2 className="font-extrabold text-maxi-800">Change password</h2>
-        <Field label="Current password" type="password" value={pw.current} onChange={e => setPw(p => ({ ...p, current: e.target.value }))} />
-        <Field label="New password" type="password" value={pw.next} onChange={e => setPw(p => ({ ...p, next: e.target.value }))} hint="10–128 characters." />
-        <Field label="Confirm new password" type="password" value={pw.confirm} onChange={e => setPw(p => ({ ...p, confirm: e.target.value }))} />
+        <Field
+          label="Current password"
+          type="password"
+          value={pw.current}
+          onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))}
+        />
+        <Field
+          label="New password"
+          type="password"
+          value={pw.next}
+          onChange={(e) => setPw((p) => ({ ...p, next: e.target.value }))}
+          hint="10–128 characters."
+        />
+        <Field
+          label="Confirm new password"
+          type="password"
+          value={pw.confirm}
+          onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))}
+        />
         {pwMsg && (
-          <p aria-live="polite" className={`rounded-2xl px-4 py-2 text-sm font-bold ${pwMsg.ok ? 'bg-calm-50 text-calm-700' : 'bg-crisis-50 text-crisis-700'}`}>
+          <p
+            aria-live="polite"
+            className={`rounded-2xl px-4 py-2 text-sm font-bold ${pwMsg.ok ? 'bg-calm-50 text-calm-700' : 'bg-crisis-50 text-crisis-700'}`}
+          >
             {pwMsg.text}
           </p>
         )}
-        <button className="btn-secondary w-full" onClick={changePw}>Change password</button>
+        <button className="btn-secondary w-full" onClick={changePw}>
+          Change password
+        </button>
       </section>
 
-      <section className="card space-y-3 !border-2 !border-crisis-500/30" aria-label="Deactivate account">
+      <section
+        className="card space-y-3 !border-2 !border-crisis-500/30"
+        aria-label="Deactivate account"
+      >
         <h2 className="font-extrabold text-crisis-700">Deactivate account</h2>
         <p className="text-sm text-ink/60">
-          Puts your account to sleep. Your data stays encrypted and you can reactivate by logging in again.
-          (To erase everything instead, use the Privacy centre.)
+          Puts your account to sleep. Your data stays encrypted and you can reactivate by logging in
+          again. (To erase everything instead, use the Privacy centre.)
         </p>
         {deact ? (
           <>
-            <Field label="Confirm with your password" type="password" value={deactPw} onChange={e => setDeactPw(e.target.value)} />
+            <Field
+              label="Confirm with your password"
+              type="password"
+              value={deactPw}
+              onChange={(e) => setDeactPw(e.target.value)}
+            />
             <div className="flex gap-2">
-              <button className="btn-ghost flex-1" onClick={() => setDeact(false)}>Cancel</button>
-              <button className="btn-danger flex-1" disabled={!deactPw} onClick={() => { app.logout(); nav('/') }}>
+              <button className="btn-ghost flex-1" onClick={() => setDeact(false)}>
+                Cancel
+              </button>
+              <button
+                className="btn-danger flex-1"
+                disabled={!deactPw}
+                onClick={() => {
+                  app.logout()
+                  nav('/')
+                }}
+              >
                 Deactivate and log out
               </button>
             </div>
           </>
         ) : (
-          <button className="btn-danger" onClick={() => setDeact(true)}>Deactivate account…</button>
+          <button className="btn-danger" onClick={() => setDeact(true)}>
+            Deactivate account…
+          </button>
         )}
       </section>
 
       {toast && (
-        <p aria-live="polite" className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-calm-600 px-5 py-2 text-sm font-bold text-white shadow-lift">
+        <p
+          aria-live="polite"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-calm-600 px-5 py-2 text-sm font-bold text-white shadow-lift"
+        >
           Saved ✓
         </p>
       )}

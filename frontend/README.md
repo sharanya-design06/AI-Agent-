@@ -18,11 +18,11 @@ npm run dev
 
 Any password works. The email decides the role:
 
-| Email contains | Role | Lands on |
-| -------------- | ---- | -------- |
-| `admin` | Admin | `/2fa` → `/admin` |
-| `coun` | Counsellor | `/2fa` → `/counsellor` |
-| anything else | User (student) | `/home` |
+| Email contains | Role           | Lands on               |
+| -------------- | -------------- | ---------------------- |
+| `admin`        | Admin          | `/2fa` → `/admin`      |
+| `coun`         | Counsellor     | `/2fa` → `/counsellor` |
+| anything else  | User (student) | `/home`                |
 
 ## Pages implemented
 

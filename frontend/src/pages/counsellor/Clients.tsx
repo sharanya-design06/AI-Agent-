@@ -9,7 +9,8 @@ export function ClientList() {
       <header>
         <h1 className="text-2xl font-extrabold text-maxi-900">Your clients</h1>
         <p className="text-sm text-ink/60">
-          People who chose to share their mood summary with you. You never see names, emails, notes, chat or journals.
+          People who chose to share their mood summary with you. You never see names, emails, notes,
+          chat or journals.
         </p>
       </header>
 
@@ -17,10 +18,16 @@ export function ClientList() {
         <div className="card py-12 text-center text-ink/60">No one has shared with you yet.</div>
       ) : (
         <ul className="space-y-3">
-          {counsellorClients.map(c => (
+          {counsellorClients.map((c) => (
             <li key={c.grantId}>
-              <Link to={`/counsellor/clients/${c.grantId}`} className="card flex items-center gap-4 !p-4 transition hover:shadow-lift">
-                <span className="flex size-11 items-center justify-center rounded-full bg-maxi-100 font-extrabold text-maxi-700" aria-hidden="true">
+              <Link
+                to={`/counsellor/clients/${c.grantId}`}
+                className="card flex items-center gap-4 !p-4 transition hover:shadow-lift"
+              >
+                <span
+                  className="flex size-11 items-center justify-center rounded-full bg-maxi-100 font-extrabold text-maxi-700"
+                  aria-hidden="true"
+                >
                   {c.label.slice(-4, -2)}
                 </span>
                 <span className="flex-1">
@@ -29,7 +36,9 @@ export function ClientList() {
                     Window: {c.window} · granted {new Date(c.grantedAt).toLocaleDateString()}
                   </span>
                 </span>
-                <span aria-hidden="true" className="text-maxi-400">→</span>
+                <span aria-hidden="true" className="text-maxi-400">
+                  →
+                </span>
               </Link>
             </li>
           ))}
@@ -41,7 +50,7 @@ export function ClientList() {
 
 export function ClientSummary() {
   const { grantId } = useParams()
-  const client = counsellorClients.find(c => c.grantId === grantId)
+  const client = counsellorClients.find((c) => c.grantId === grantId)
   const [range, setRange] = useState<7 | 30>(30)
 
   const points = useMemo(() => {
@@ -49,7 +58,10 @@ export function ClientSummary() {
       const d = new Date()
       d.setDate(d.getDate() - (range - 1 - i))
       const y = 2.5 + Math.sin(i / 3) * 1.1 + ((i * 7) % 5) / 10
-      return { x: d.toLocaleDateString([], { day: 'numeric', month: 'short' }), y: Math.round(Math.min(5, Math.max(1, y)) * 10) / 10 }
+      return {
+        x: d.toLocaleDateString([], { day: 'numeric', month: 'short' }),
+        y: Math.round(Math.min(5, Math.max(1, y)) * 10) / 10,
+      }
     })
   }, [range])
   const weekly = (points.reduce((a, p) => a + p.y, 0) / points.length).toFixed(1)
@@ -59,7 +71,9 @@ export function ClientSummary() {
       <div className="py-12 text-center">
         <h1 className="text-2xl font-extrabold text-maxi-900">Access ended</h1>
         <p className="mt-2 text-ink/60">This sharing grant is no longer active.</p>
-        <Link to="/counsellor" className="btn-secondary mt-4">Back to clients</Link>
+        <Link to="/counsellor" className="btn-secondary mt-4">
+          Back to clients
+        </Link>
       </div>
     )
   }
@@ -71,7 +85,9 @@ export function ClientSummary() {
           <h1 className="text-2xl font-extrabold text-maxi-900">{client.label}</h1>
           <p className="text-sm text-ink/60">Mood summary · window {client.window}</p>
         </div>
-        <Link to="/counsellor" className="btn-ghost">Back</Link>
+        <Link to="/counsellor" className="btn-ghost">
+          Back
+        </Link>
       </header>
 
       <p className="rounded-2xl bg-maxi-100 px-4 py-2 text-center text-xs font-bold text-maxi-800">
@@ -82,7 +98,7 @@ export function ClientSummary() {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-extrabold text-maxi-800">Daily mood average</h2>
           <div role="group" aria-label="Chart range" className="flex rounded-full bg-maxi-100 p-1">
-            {([7, 30] as const).map(r => (
+            {([7, 30] as const).map((r) => (
               <button
                 key={r}
                 aria-pressed={range === r}
@@ -100,7 +116,10 @@ export function ClientSummary() {
       <section className="grid gap-4 sm:grid-cols-2">
         <div className="card text-center">
           <p className="text-sm font-bold text-ink/50">Weekly average</p>
-          <p className="text-4xl font-extrabold text-maxi-700">{weekly}<span className="text-lg text-ink/40">/5</span></p>
+          <p className="text-4xl font-extrabold text-maxi-700">
+            {weekly}
+            <span className="text-lg text-ink/40">/5</span>
+          </p>
         </div>
         <div className="card text-center">
           <p className="text-sm font-bold text-ink/50">Check-ins in window</p>

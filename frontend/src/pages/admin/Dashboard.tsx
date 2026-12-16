@@ -5,7 +5,11 @@ import { BarChart } from '../../components/Charts'
 const RANGES = [7, 30, 90] as const
 
 const STATS = [
-  { label: 'Accounts by status', value: '512 active · 23 pending · 4 suspended', to: '/admin/accounts' },
+  {
+    label: 'Accounts by status',
+    value: '512 active · 23 pending · 4 suspended',
+    to: '/admin/accounts',
+  },
   { label: 'Daily active users', value: '214', delta: '+6% vs prior period' },
   { label: 'Check-ins per day', value: '387', delta: '+11%' },
   { label: 'Crisis-gate triggers / day', value: '<10', note: 'counts of timestamps only' },
@@ -26,10 +30,13 @@ export default function AdminDashboard() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-maxi-900">Admin dashboard</h1>
-          <p className="text-sm text-ink/60">Aggregate numbers only — user content is never visible here. Groups under 10 show as “&lt;10”.</p>
+          <p className="text-sm text-ink/60">
+            Aggregate numbers only — user content is never visible here. Groups under 10 show as
+            “&lt;10”.
+          </p>
         </div>
         <div role="group" aria-label="Date range" className="flex rounded-full bg-maxi-100 p-1">
-          {RANGES.map(r => (
+          {RANGES.map((r) => (
             <button
               key={r}
               aria-pressed={range === r}
@@ -43,26 +50,38 @@ export default function AdminDashboard() {
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {STATS.map(s => (
+        {STATS.map((s) => (
           <div key={s.label} className="card">
             <p className="text-sm font-bold text-ink/50">{s.label}</p>
             <p className="mt-1 text-2xl font-extrabold text-maxi-800">{s.value}</p>
             {s.delta && <p className="mt-0.5 text-xs font-bold text-calm-600">{s.delta}</p>}
             {s.note && <p className="mt-0.5 text-xs text-ink/40">{s.note}</p>}
-            {s.to && <Link to={s.to} className="link mt-2 inline-block text-xs">Open →</Link>}
+            {s.to && (
+              <Link to={s.to} className="link mt-2 inline-block text-xs">
+                Open →
+              </Link>
+            )}
           </div>
         ))}
       </div>
 
       <section className="card">
-        <h2 className="mb-2 font-extrabold text-maxi-800">Crisis-gate triggers (timestamps only)</h2>
+        <h2 className="mb-2 font-extrabold text-maxi-800">
+          Crisis-gate triggers (timestamps only)
+        </h2>
         <BarChart bars={triggers} label="Crisis gate triggers per day" color="#c94f6d" />
       </section>
 
       <nav aria-label="Admin sections" className="flex flex-wrap gap-2">
-        <Link to="/admin/accounts" className="btn-secondary">Accounts</Link>
-        <Link to="/admin/audit" className="btn-secondary">Audit log</Link>
-        <Link to="/admin/health" className="btn-secondary">System health</Link>
+        <Link to="/admin/accounts" className="btn-secondary">
+          Accounts
+        </Link>
+        <Link to="/admin/audit" className="btn-secondary">
+          Audit log
+        </Link>
+        <Link to="/admin/health" className="btn-secondary">
+          System health
+        </Link>
       </nav>
     </div>
   )

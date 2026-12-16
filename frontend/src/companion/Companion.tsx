@@ -23,8 +23,20 @@ function Face({ action }: { action: CompanionAction }) {
     <g>
       {sleepy ? (
         <>
-          <path d="M86 47 q5 4.5 10 0" stroke="#3b3650" strokeWidth="3" fill="none" strokeLinecap="round" />
-          <path d="M104 47 q5 4.5 10 0" stroke="#3b3650" strokeWidth="3" fill="none" strokeLinecap="round" />
+          <path
+            d="M86 47 q5 4.5 10 0"
+            stroke="#3b3650"
+            strokeWidth="3"
+            fill="none"
+            strokeLinecap="round"
+          />
+          <path
+            d="M104 47 q5 4.5 10 0"
+            stroke="#3b3650"
+            strokeWidth="3"
+            fill="none"
+            strokeLinecap="round"
+          />
         </>
       ) : (
         <g className="mx-eyes">
@@ -43,9 +55,21 @@ function Face({ action }: { action: CompanionAction }) {
         </>
       )}
       {happy ? (
-        <path d="M94 55 q6 5.5 12 0" stroke="#3b3650" strokeWidth="2.8" fill="none" strokeLinecap="round" />
+        <path
+          d="M94 55 q6 5.5 12 0"
+          stroke="#3b3650"
+          strokeWidth="2.8"
+          fill="none"
+          strokeLinecap="round"
+        />
       ) : soft ? (
-        <path d="M96 56 q4 3 8 0" stroke="#3b3650" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+        <path
+          d="M96 56 q4 3 8 0"
+          stroke="#3b3650"
+          strokeWidth="2.6"
+          fill="none"
+          strokeLinecap="round"
+        />
       ) : action === 'think' ? (
         <circle cx="100" cy="57" r="2.4" fill="#3b3650" opacity=".85" />
       ) : null}
@@ -65,7 +89,13 @@ export default function Companion({
   return (
     <figure className="flex flex-col items-center gap-2">
       <div className={`mx-stage maxi-${action}`} style={{ width: size, height: size * 1.2 }}>
-        <svg viewBox="0 0 200 240" width={size} height={size * 1.2} role="img" aria-label={STATUS[action]}>
+        <svg
+          viewBox="0 0 200 240"
+          width={size}
+          height={size * 1.2}
+          role="img"
+          aria-label={STATUS[action]}
+        >
           <defs>
             {/* matte clay lighting: bright top-left, cool grey falloff */}
             <radialGradient id="mxBody" cx="38%" cy="22%" r="88%">
@@ -103,14 +133,29 @@ export default function Companion({
           </defs>
 
           {/* ground shadow */}
-          <ellipse className="mx-shadow" cx="100" cy="227" rx="56" ry="9" fill="#5a4b7a" opacity=".22" filter="url(#mxSoft)" />
+          <ellipse
+            className="mx-shadow"
+            cx="100"
+            cy="227"
+            rx="56"
+            ry="9"
+            fill="#5a4b7a"
+            opacity=".22"
+            filter="url(#mxSoft)"
+          />
 
           {/* arms – soft capsules hugging the body */}
           <g className="mx-armL">
-            <path d="M48 96 c-14 6 -22 26 -20 52 2 24 10 36 20 34 10 -2 14 -16 13 -44 -1 -26 -4 -46 -13 -42 z" fill="url(#mxLimb)" />
+            <path
+              d="M48 96 c-14 6 -22 26 -20 52 2 24 10 36 20 34 10 -2 14 -16 13 -44 -1 -26 -4 -46 -13 -42 z"
+              fill="url(#mxLimb)"
+            />
           </g>
           <g className="mx-armR">
-            <path d="M152 96 c14 6 22 26 20 52 -2 24 -10 36 -20 34 -10 -2 -14 -16 -13 -44 1 -26 4 -46 13 -42 z" fill="url(#mxLimb)" />
+            <path
+              d="M152 96 c14 6 22 26 20 52 -2 24 -10 36 -20 34 -10 -2 -14 -16 -13 -44 1 -26 4 -46 13 -42 z"
+              fill="url(#mxLimb)"
+            />
           </g>
 
           {/* body – wide pear */}
@@ -120,18 +165,56 @@ export default function Companion({
               fill="url(#mxBody)"
             />
             {/* bottom contact occlusion */}
-            <path d="M46 170 c4 32 26 48 54 48 s50 -16 54 -48 c-8 30 -28 42 -54 42 s-46 -12 -54 -42 z" fill="url(#mxFloor)" opacity=".5" filter="url(#mxSoft2)" />
+            <path
+              d="M46 170 c4 32 26 48 54 48 s50 -16 54 -48 c-8 30 -28 42 -54 42 s-46 -12 -54 -42 z"
+              fill="url(#mxFloor)"
+              opacity=".5"
+              filter="url(#mxSoft2)"
+            />
             {/* glossy highlight */}
-            <ellipse cx="76" cy="104" rx="22" ry="26" fill="#ffffff" opacity=".5" filter="url(#mxSoft)" />
+            <ellipse
+              cx="76"
+              cy="104"
+              rx="22"
+              ry="26"
+              fill="#ffffff"
+              opacity=".5"
+              filter="url(#mxSoft)"
+            />
             {/* heart-light */}
             <circle cx="100" cy="98" r="7.5" fill="url(#mxGlow)" className="mx-heart" />
-            <circle cx="100" cy="98" r="11" fill="none" stroke="#2abfae" strokeWidth="1" opacity=".25" className="mx-heart" />
+            <circle
+              cx="100"
+              cy="98"
+              r="11"
+              fill="none"
+              stroke="#2abfae"
+              strokeWidth="1"
+              opacity=".25"
+              className="mx-heart"
+            />
           </g>
 
           {/* feet – stubby, peeking out in front of the body */}
           <g className="mx-feet">
-            <ellipse cx="80" cy="222" rx="13" ry="4.5" fill="#b9b2c0" opacity=".45" filter="url(#mxSoft2)" />
-            <ellipse cx="120" cy="222" rx="13" ry="4.5" fill="#b9b2c0" opacity=".45" filter="url(#mxSoft2)" />
+            <ellipse
+              cx="80"
+              cy="222"
+              rx="13"
+              ry="4.5"
+              fill="#b9b2c0"
+              opacity=".45"
+              filter="url(#mxSoft2)"
+            />
+            <ellipse
+              cx="120"
+              cy="222"
+              rx="13"
+              ry="4.5"
+              fill="#b9b2c0"
+              opacity=".45"
+              filter="url(#mxSoft2)"
+            />
             <ellipse cx="80" cy="212" rx="15" ry="11" fill="url(#mxLimb)" />
             <ellipse cx="120" cy="212" rx="15" ry="11" fill="url(#mxLimb)" />
           </g>
@@ -139,9 +222,24 @@ export default function Companion({
           {/* head – small, sitting flush on the body */}
           <g className="mx-head">
             <ellipse cx="100" cy="46" rx="27" ry="21" fill="url(#mxHead)" />
-            <ellipse cx="90" cy="36" rx="11" ry="6" fill="#ffffff" opacity=".6" filter="url(#mxSoft2)" />
+            <ellipse
+              cx="90"
+              cy="36"
+              rx="11"
+              ry="6"
+              fill="#ffffff"
+              opacity=".6"
+              filter="url(#mxSoft2)"
+            />
             {/* neck crease shadow */}
-            <path d="M76 60 q24 10 48 0" stroke="#c9c2d2" strokeWidth="2" fill="none" opacity=".5" filter="url(#mxSoft2)" />
+            <path
+              d="M76 60 q24 10 48 0"
+              stroke="#c9c2d2"
+              strokeWidth="2"
+              fill="none"
+              opacity=".5"
+              filter="url(#mxSoft2)"
+            />
             <Face action={action} />
           </g>
 
@@ -155,7 +253,9 @@ export default function Companion({
             </g>
           )}
           {action === 'rest' && (
-            <text x="140" y="26" fontSize="18" fill="#41297e" opacity=".45" fontFamily="inherit">z z</text>
+            <text x="140" y="26" fontSize="18" fill="#41297e" opacity=".45" fontFamily="inherit">
+              z z
+            </text>
           )}
         </svg>
       </div>

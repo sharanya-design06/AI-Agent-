@@ -1,12 +1,36 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import Companion from '../../components/Companion'
+import Companion from '../../companion/Companion'
 import { useApp } from '../../store'
 
 const PATTERNS = [
-  { id: 'box', name: 'Box 4-4-4-4', phases: [['Breathe in', 4], ['Hold', 4], ['Breathe out', 4], ['Hold', 4]] as [string, number][] },
-  { id: '478', name: '4-7-8', phases: [['Breathe in', 4], ['Hold', 7], ['Breathe out', 8]] as [string, number][] },
-  { id: 'simple', name: 'Simple 4-6', phases: [['Breathe in', 4], ['Breathe out', 6]] as [string, number][] },
+  {
+    id: 'box',
+    name: 'Box 4-4-4-4',
+    phases: [
+      ['Breathe in', 4],
+      ['Hold', 4],
+      ['Breathe out', 4],
+      ['Hold', 4],
+    ] as [string, number][],
+  },
+  {
+    id: '478',
+    name: '4-7-8',
+    phases: [
+      ['Breathe in', 4],
+      ['Hold', 7],
+      ['Breathe out', 8],
+    ] as [string, number][],
+  },
+  {
+    id: 'simple',
+    name: 'Simple 4-6',
+    phases: [
+      ['Breathe in', 4],
+      ['Breathe out', 6],
+    ] as [string, number][],
+  },
 ]
 const DURATIONS = [1, 3, 5] as const
 
@@ -26,13 +50,17 @@ export default function Breathing() {
   useEffect(() => {
     if (state !== 'running') return
     const t = setInterval(() => {
-      setRemaining(r => {
-        if (r <= 1) { setState('done'); set('companionAction', 'celebrate'); return 0 }
+      setRemaining((r) => {
+        if (r <= 1) {
+          setState('done')
+          set('companionAction', 'celebrate')
+          return 0
+        }
         return r - 1
       })
       phaseLeft.current -= 1
       if (phaseLeft.current <= 0) {
-        setPhaseIdx(i => {
+        setPhaseIdx((i) => {
           const next = (i + 1) % pattern.phases.length
           phaseLeft.current = pattern.phases[next][1]
           return next
@@ -49,20 +77,31 @@ export default function Breathing() {
     setState('running')
     set('companionAction', 'guide_breathing')
   }
-  const stop = () => { setState('setup'); set('companionAction', 'idle') }
+  const stop = () => {
+    setState('setup')
+    set('companionAction', 'idle')
+  }
 
   if (state === 'done') {
     return (
       <div className="mx-auto max-w-md space-y-5 text-center">
         <Companion action="celebrate" size={150} />
         <h1 className="text-2xl font-extrabold text-maxi-900">Nicely done 🌿</h1>
-        <p className="text-ink/70">You gave yourself {minutes} minute{minutes > 1 ? 's' : ''} of calm. How do you feel now?</p>
+        <p className="text-ink/70">
+          You gave yourself {minutes} minute{minutes > 1 ? 's' : ''} of calm. How do you feel now?
+        </p>
         <div className="flex justify-center gap-2">
-          {['😌 Calmer', '😐 The same', '😕 Still tense'].map(o => (
-            <button key={o} className="btn-secondary" onClick={() => nav('/home')}>{o}</button>
+          {['😌 Calmer', '😐 The same', '😕 Still tense'].map((o) => (
+            <button key={o} className="btn-secondary" onClick={() => nav('/home')}>
+              {o}
+            </button>
           ))}
         </div>
-        <p className="text-sm"><Link to="/home" className="link">Skip</Link></p>
+        <p className="text-sm">
+          <Link to="/home" className="link">
+            Skip
+          </Link>
+        </p>
       </div>
     )
   }
@@ -71,21 +110,34 @@ export default function Breathing() {
     const [label] = pattern.phases[phaseIdx]
     return (
       <div className="mx-auto flex max-w-md flex-col items-center gap-6 py-6 text-center">
-        <p className="text-sm font-bold text-ink/50">{pattern.name} · {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')} left</p>
+        <p className="text-sm font-bold text-ink/50">
+          {pattern.name} · {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}{' '}
+          left
+        </p>
         <div className="relative flex size-72 items-center justify-center">
           <div
             className={`absolute inset-0 rounded-full bg-gradient-to-br from-calm-200 to-maxi-300 ${state === 'running' ? 'breath-animate' : ''}`}
             style={{ ['--breath-cycle' as string]: `${cycleSeconds}s` }}
           />
-          <p aria-live="assertive" className="relative text-2xl font-extrabold text-maxi-900">{label}</p>
+          <p aria-live="assertive" className="relative text-2xl font-extrabold text-maxi-900">
+            {label}
+          </p>
         </div>
         <Companion action="guide_breathing" size={100} />
         <div className="flex gap-2">
-          {state === 'running'
-            ? <button className="btn-secondary" onClick={() => setState('paused')}>Pause</button>
-            : <button className="btn-primary" onClick={() => setState('running')}>Resume</button>}
-          <button className="btn-ghost" onClick={stop}>Stop</button>
-          <button className="btn-ghost" aria-pressed={sound} onClick={() => setSound(s => !s)}>
+          {state === 'running' ? (
+            <button className="btn-secondary" onClick={() => setState('paused')}>
+              Pause
+            </button>
+          ) : (
+            <button className="btn-primary" onClick={() => setState('running')}>
+              Resume
+            </button>
+          )}
+          <button className="btn-ghost" onClick={stop}>
+            Stop
+          </button>
+          <button className="btn-ghost" aria-pressed={sound} onClick={() => setSound((s) => !s)}>
             {sound ? '🔊 Sound on' : '🔇 Sound off'}
           </button>
         </div>
@@ -104,7 +156,7 @@ export default function Breathing() {
       <fieldset className="card">
         <legend className="label px-1">Pattern</legend>
         <div className="grid gap-2">
-          {PATTERNS.map(p => (
+          {PATTERNS.map((p) => (
             <button
               key={p.id}
               aria-pressed={pattern.id === p.id}
@@ -123,7 +175,7 @@ export default function Breathing() {
       <fieldset className="card">
         <legend className="label px-1">Duration</legend>
         <div className="flex gap-2">
-          {DURATIONS.map(d => (
+          {DURATIONS.map((d) => (
             <button
               key={d}
               aria-pressed={minutes === d}
@@ -136,8 +188,14 @@ export default function Breathing() {
         </div>
       </fieldset>
 
-      <button className="btn-primary w-full text-base" onClick={start}>Start</button>
-      <p className="text-center text-sm"><Link to="/home" className="link">← Back</Link></p>
+      <button className="btn-primary w-full text-base" onClick={start}>
+        Start
+      </button>
+      <p className="text-center text-sm">
+        <Link to="/home" className="link">
+          ← Back
+        </Link>
+      </p>
     </div>
   )
 }

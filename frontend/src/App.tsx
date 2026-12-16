@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AppProvider } from './store'
 import Shell from './components/Shell'
-import RequireRole, { GuestOnly } from './components/RequireRole'
+import RequireRole, { GuestOnly } from './guards/RequireRole'
 
 // Guest pages
 import Landing from './pages/guest/Landing'

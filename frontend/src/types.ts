@@ -1,12 +1,24 @@
 export type Role = 'guest' | 'user' | 'counsellor' | 'admin'
 
 export type CompanionAction =
-  | 'idle' | 'greet' | 'listen' | 'think' | 'comfort'
-  | 'encourage' | 'celebrate' | 'guide_breathing' | 'rest'
+  | 'idle'
+  | 'greet'
+  | 'listen'
+  | 'think'
+  | 'comfort'
+  | 'encourage'
+  | 'celebrate'
+  | 'guide_breathing'
+  | 'rest'
 
 export type ConsentKey =
-  | 'core_processing' | 'ai_chat' | 'voice_analysis' | 'push_notifications'
-  | 'mood_insights' | 'counsellor_sharing' | 'pilot_research'
+  | 'core_processing'
+  | 'ai_chat'
+  | 'voice_analysis'
+  | 'push_notifications'
+  | 'mood_insights'
+  | 'counsellor_sharing'
+  | 'pilot_research'
 
 export interface ChatCard {
   kind: 'crisis' | 'suggestion' | 'proposal'

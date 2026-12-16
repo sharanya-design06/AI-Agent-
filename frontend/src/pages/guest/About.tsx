@@ -39,7 +39,7 @@ export default function About() {
         <p className="mt-2 text-ink/70">How Maxi is built to keep you safe and in control.</p>
       </header>
 
-      {SECTIONS.map(s => (
+      {SECTIONS.map((s) => (
         <section key={s.title} className="card">
           <h2 className="mb-3 flex items-center gap-2 text-xl font-extrabold text-maxi-800">
             <span aria-hidden="true">{s.icon}</span> {s.title}
@@ -47,7 +47,10 @@ export default function About() {
           <ul className="space-y-2 text-sm text-ink/80">
             {s.items.map((it, i) => (
               <li key={i} className="flex gap-2">
-                <span className="text-calm-500" aria-hidden="true">●</span> {it}
+                <span className="text-calm-500" aria-hidden="true">
+                  ●
+                </span>{' '}
+                {it}
               </li>
             ))}
           </ul>
@@ -58,14 +61,21 @@ export default function About() {
         <h2 className="font-extrabold text-maxi-800">Grievance contact</h2>
         <p className="mt-1 text-sm text-ink/70">
           Questions or complaints about your data? Write to the grievance officer at{' '}
-          <span className="font-bold">grievance@maxi.app</span>. We respond within the timelines of the DPDP Act 2023.
+          <span className="font-bold">grievance@maxi.app</span>. We respond within the timelines of
+          the DPDP Act 2023.
         </p>
       </section>
 
       <div className="flex flex-wrap justify-center gap-3">
-        <Link to="/register" className="btn-primary">Register</Link>
-        <Link to="/privacy" className="btn-secondary">Privacy policy</Link>
-        <Link to="/terms" className="btn-secondary">Terms of use</Link>
+        <Link to="/register" className="btn-primary">
+          Register
+        </Link>
+        <Link to="/privacy" className="btn-secondary">
+          Privacy policy
+        </Link>
+        <Link to="/terms" className="btn-secondary">
+          Terms of use
+        </Link>
       </div>
     </div>
   )

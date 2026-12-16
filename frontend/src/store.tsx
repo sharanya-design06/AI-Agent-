@@ -1,12 +1,28 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 import type {
-  Role, ConsentKey, CompanionAction, MoodCheckin, JournalEntry, Reminder,
-  Todo, Routine, MemoryNote, VoiceLabel, SharingGrant, TrustedContact,
+  Role,
+  ConsentKey,
+  CompanionAction,
+  MoodCheckin,
+  JournalEntry,
+  Reminder,
+  Todo,
+  Routine,
+  MemoryNote,
+  VoiceLabel,
+  SharingGrant,
+  TrustedContact,
 } from './types'
 import {
-  seedMoods, seedJournal, seedReminders, seedTodos, seedRoutines,
-  seedMemory, seedVoiceLabels, seedGrants,
+  seedMoods,
+  seedJournal,
+  seedReminders,
+  seedTodos,
+  seedRoutines,
+  seedMemory,
+  seedVoiceLabels,
+  seedGrants,
 } from './mock'
 
 interface AppState {
@@ -74,20 +90,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
     chatRetention: 30,
   })
 
-  const api = useMemo<AppApi>(() => ({
-    ...state,
-    set: (key, value) => setState(s => ({ ...s, [key]: value })),
-    setConsent: (key, value) =>
-      setState(s => ({ ...s, consents: { ...s.consents, [key]: value } })),
-    login: (email) => {
-      const e = email.toLowerCase()
-      const role: Role = e.includes('admin') ? 'admin' : e.includes('coun') ? 'counsellor' : 'user'
-      setState(s => ({ ...s, role, email }))
-      return role
-    },
-    logout: () => setState(s => ({ ...s, role: 'guest', email: '', helpOpen: false })),
-    finishOnboarding: () => setState(s => ({ ...s, onboardingComplete: true })),
-  }), [state])
+  const api = useMemo<AppApi>(
+    () => ({
+      ...state,
+      set: (key, value) => setState((s) => ({ ...s, [key]: value })),
+      setConsent: (key, value) =>
+        setState((s) => ({ ...s, consents: { ...s.consents, [key]: value } })),
+      login: (email) => {
+        const e = email.toLowerCase()
+        const role: Role = e.includes('admin')
+          ? 'admin'
+          : e.includes('coun')
+            ? 'counsellor'
+            : 'user'
+        setState((s) => ({ ...s, role, email }))
+        return role
+      },
+      logout: () => setState((s) => ({ ...s, role: 'guest', email: '', helpOpen: false })),
+      finishOnboarding: () => setState((s) => ({ ...s, onboardingComplete: true })),
+    }),
+    [state],
+  )
 
   return <AppCtx.Provider value={api}>{children}</AppCtx.Provider>
 }

@@ -1,15 +1,39 @@
 import { Link } from 'react-router-dom'
-import Companion from '../../components/Companion'
+import Companion from '../../companion/Companion'
 import { Disclaimer } from '../../components/Shell'
 import { useApp } from '../../store'
 
 const FEATURES = [
-  { icon: '💬', title: 'Talk it out', body: 'A friendly AI companion that listens, reflects and suggests small coping steps — day or night.' },
-  { icon: '📊', title: 'Track your mood', body: 'Five faces, ten seconds a day. See gentle patterns across weeks, never judgements.' },
-  { icon: '🫁', title: 'Breathe & ground', body: 'Guided box breathing, 4-7-8 and 5-4-3-2-1 grounding for stressful moments.' },
-  { icon: '🗓️', title: 'Stay on top of things', body: 'Reminders, alarms, to-dos and routines — just type "remind me tomorrow at 6 pm".' },
-  { icon: '📓', title: 'Private journal', body: 'Encrypted per user. Never read by the AI, counsellors or admins.' },
-  { icon: '🔐', title: 'You stay in control', body: 'Item-by-item consent, export everything, delete everything. One click each.' },
+  {
+    icon: '💬',
+    title: 'Talk it out',
+    body: 'A friendly AI companion that listens, reflects and suggests small coping steps — day or night.',
+  },
+  {
+    icon: '📊',
+    title: 'Track your mood',
+    body: 'Five faces, ten seconds a day. See gentle patterns across weeks, never judgements.',
+  },
+  {
+    icon: '🫁',
+    title: 'Breathe & ground',
+    body: 'Guided box breathing, 4-7-8 and 5-4-3-2-1 grounding for stressful moments.',
+  },
+  {
+    icon: '🗓️',
+    title: 'Stay on top of things',
+    body: 'Reminders, alarms, to-dos and routines — just type "remind me tomorrow at 6 pm".',
+  },
+  {
+    icon: '📓',
+    title: 'Private journal',
+    body: 'Encrypted per user. Never read by the AI, counsellors or admins.',
+  },
+  {
+    icon: '🔐',
+    title: 'You stay in control',
+    body: 'Item-by-item consent, export everything, delete everything. One click each.',
+  },
 ]
 
 export default function Landing() {
@@ -29,11 +53,17 @@ export default function Landing() {
           </p>
           <Disclaimer className="max-w-md !text-left" />
           <div className="flex flex-wrap gap-3 pt-1">
-            <Link to="/register" className="btn-primary text-base">Create your free account</Link>
-            <Link to="/login" className="btn-secondary text-base">Log in</Link>
+            <Link to="/register" className="btn-primary text-base">
+              Create your free account
+            </Link>
+            <Link to="/login" className="btn-secondary text-base">
+              Log in
+            </Link>
           </div>
           <p className="text-sm">
-            <Link to="/about" className="link">How your data is protected →</Link>
+            <Link to="/about" className="link">
+              How your data is protected →
+            </Link>
           </p>
         </div>
         <div className="order-1 flex justify-center md:order-2">
@@ -49,9 +79,11 @@ export default function Landing() {
           Small tools for heavy days
         </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map(f => (
+          {FEATURES.map((f) => (
             <div key={f.title} className="card">
-              <div className="mb-2 text-3xl" aria-hidden="true">{f.icon}</div>
+              <div className="mb-2 text-3xl" aria-hidden="true">
+                {f.icon}
+              </div>
               <h3 className="mb-1 font-extrabold text-maxi-800">{f.title}</h3>
               <p className="text-sm text-ink/70">{f.body}</p>
             </div>
@@ -63,12 +95,16 @@ export default function Landing() {
       <section className="card !bg-crisis-50 text-center">
         <h2 className="text-lg font-extrabold text-crisis-700">Need help right now?</h2>
         <p className="mx-auto mt-1 max-w-xl text-sm text-ink/70">
-          Help is always one tap away — even without an account, even offline.
-          Maxi never diagnoses and never comments on medication.
+          Help is always one tap away — even without an account, even offline. Maxi never diagnoses
+          and never comments on medication.
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
-          <button onClick={() => set('helpOpen', true)} className="btn-danger">Open Help Now</button>
-          <Link to="/help" className="btn-secondary">Public help page</Link>
+          <button onClick={() => set('helpOpen', true)} className="btn-danger">
+            Open Help Now
+          </button>
+          <Link to="/help" className="btn-secondary">
+            Public help page
+          </Link>
         </div>
       </section>
     </div>

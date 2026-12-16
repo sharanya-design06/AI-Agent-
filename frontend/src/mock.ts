@@ -1,6 +1,12 @@
 import type {
-  MoodCheckin, JournalEntry, Reminder, Todo, Routine,
-  MemoryNote, VoiceLabel, SharingGrant,
+  MoodCheckin,
+  JournalEntry,
+  Reminder,
+  Todo,
+  Routine,
+  MemoryNote,
+  VoiceLabel,
+  SharingGrant,
 } from './types'
 
 let n = 0
@@ -14,7 +20,16 @@ const daysAgo = (d: number, h = 10) => {
 }
 const hoursAhead = (h: number) => new Date(Date.now() + h * 3600_000).toISOString()
 
-export const MOOD_TAGS = ['exams', 'assignments', 'sleep', 'social', 'family', 'money', 'energy', 'other'] as const
+export const MOOD_TAGS = [
+  'exams',
+  'assignments',
+  'sleep',
+  'social',
+  'family',
+  'money',
+  'energy',
+  'other',
+] as const
 
 export const seedMoods: MoodCheckin[] = Array.from({ length: 24 }, (_, i) => {
   const day = 23 - i
@@ -44,16 +59,56 @@ export const seedJournal: JournalEntry[] = [
 ]
 
 export const seedReminders: Reminder[] = [
-  { id: uid(), kind: 'reminder', text: 'Submit the lab record', remindAt: hoursAhead(28), repeat: 'none', status: 'active' },
-  { id: uid(), kind: 'alarm', text: 'Wake up – 8 am class', remindAt: hoursAhead(20), repeat: 'weekdays', status: 'active' },
-  { id: uid(), kind: 'reminder', text: 'Drink water', remindAt: hoursAhead(2), repeat: 'daily', status: 'paused' },
+  {
+    id: uid(),
+    kind: 'reminder',
+    text: 'Submit the lab record',
+    remindAt: hoursAhead(28),
+    repeat: 'none',
+    status: 'active',
+  },
+  {
+    id: uid(),
+    kind: 'alarm',
+    text: 'Wake up – 8 am class',
+    remindAt: hoursAhead(20),
+    repeat: 'weekdays',
+    status: 'active',
+  },
+  {
+    id: uid(),
+    kind: 'reminder',
+    text: 'Drink water',
+    remindAt: hoursAhead(2),
+    repeat: 'daily',
+    status: 'paused',
+  },
 ]
 
 export const seedTodos: Todo[] = [
-  { id: uid(), title: 'Finish DBMS assignment', notes: 'Questions 3–5 pending', dueAt: hoursAhead(26), priority: 'high', nudges: true },
-  { id: uid(), title: 'Return library books', dueAt: hoursAhead(70), priority: 'normal', nudges: true },
+  {
+    id: uid(),
+    title: 'Finish DBMS assignment',
+    notes: 'Questions 3–5 pending',
+    dueAt: hoursAhead(26),
+    priority: 'high',
+    nudges: true,
+  },
+  {
+    id: uid(),
+    title: 'Return library books',
+    dueAt: hoursAhead(70),
+    priority: 'normal',
+    nudges: true,
+  },
   { id: uid(), title: 'Plan weekend study group', priority: 'low', nudges: false },
-  { id: uid(), title: 'Email project guide', priority: 'normal', nudges: false, completedAt: daysAgo(1, 17) },
+  {
+    id: uid(),
+    title: 'Email project guide',
+    priority: 'normal',
+    nudges: false,
+    completedAt: daysAgo(1, 17),
+  },
 ]
 
 export const seedRoutines: Routine[] = [
@@ -72,14 +127,24 @@ export const seedRoutines: Routine[] = [
     name: 'Exam-week wind-down',
     active: false,
     steps: [
-      { id: uid(), time: '22:00', text: 'Screens off, journal 5 minutes', days: [0, 1, 2, 3, 4, 5, 6] },
+      {
+        id: uid(),
+        time: '22:00',
+        text: 'Screens off, journal 5 minutes',
+        days: [0, 1, 2, 3, 4, 5, 6],
+      },
       { id: uid(), time: '22:30', text: 'Lights out', days: [0, 1, 2, 3, 4, 5, 6] },
     ],
   },
 ]
 
 export const seedMemory: MemoryNote[] = [
-  { id: uid(), note: 'Prefers breathing over grounding when stressed', category: 'coping', at: daysAgo(4) },
+  {
+    id: uid(),
+    note: 'Prefers breathing over grounding when stressed',
+    category: 'coping',
+    at: daysAgo(4),
+  },
   { id: uid(), note: 'Mid-terms run until the 22nd', category: 'stressor', at: daysAgo(6) },
   { id: uid(), note: 'Usually studies late at night', category: 'routine', at: daysAgo(9) },
 ]
@@ -125,8 +190,29 @@ export const adminAudit = [
 ]
 
 export const exercises = [
-  { id: 'ex-box', title: 'Box breathing 4-4-4-4', kind: 'breathing', order: 1, active: true, version: 3 },
+  {
+    id: 'ex-box',
+    title: 'Box breathing 4-4-4-4',
+    kind: 'breathing',
+    order: 1,
+    active: true,
+    version: 3,
+  },
   { id: 'ex-478', title: '4-7-8 breathing', kind: 'breathing', order: 2, active: true, version: 2 },
-  { id: 'ex-simple', title: 'Simple 4-6 breathing', kind: 'breathing', order: 3, active: true, version: 1 },
-  { id: 'ex-ground', title: '5-4-3-2-1 grounding', kind: 'grounding', order: 4, active: true, version: 5 },
+  {
+    id: 'ex-simple',
+    title: 'Simple 4-6 breathing',
+    kind: 'breathing',
+    order: 3,
+    active: true,
+    version: 1,
+  },
+  {
+    id: 'ex-ground',
+    title: '5-4-3-2-1 grounding',
+    kind: 'grounding',
+    order: 4,
+    active: true,
+    version: 5,
+  },
 ]

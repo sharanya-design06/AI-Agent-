@@ -1,36 +1,70 @@
 import { useMemo, useState } from 'react'
 import { adminAudit } from '../../mock'
 
-const EVENT_CODES = ['all', 'login_success', 'consent_changed', 'counsellor_view', 'account_suspended', 'retention_run', 'tool_rejected']
+const EVENT_CODES = [
+  'all',
+  'login_success',
+  'consent_changed',
+  'counsellor_view',
+  'account_suspended',
+  'retention_run',
+  'tool_rejected',
+]
 
 export default function Audit() {
   const [codeF, setCodeF] = useState('all')
   const [actorF, setActorF] = useState('all')
 
-  const rows = useMemo(() => adminAudit.filter(r =>
-    (codeF === 'all' || r.code === codeF)
-    && (actorF === 'all'
-      || (actorF === 'system' && r.actor === 'system')
-      || (actorF !== 'system' && r.actor.startsWith(actorF))),
-  ), [codeF, actorF])
+  const rows = useMemo(
+    () =>
+      adminAudit.filter(
+        (r) =>
+          (codeF === 'all' || r.code === codeF) &&
+          (actorF === 'all' ||
+            (actorF === 'system' && r.actor === 'system') ||
+            (actorF !== 'system' && r.actor.startsWith(actorF))),
+      ),
+    [codeF, actorF],
+  )
 
   return (
     <div className="space-y-5">
       <header>
         <h1 className="text-2xl font-extrabold text-maxi-900">Audit log</h1>
-        <p className="text-sm text-ink/60">Security-relevant events only — never user content. User targets are hashed. Purged after 12 months.</p>
+        <p className="text-sm text-ink/60">
+          Security-relevant events only — never user content. User targets are hashed. Purged after
+          12 months.
+        </p>
       </header>
 
       <div className="card flex flex-wrap items-end gap-3 !p-4">
         <div>
-          <label htmlFor="audit-code" className="label">Event code</label>
-          <select id="audit-code" className="field !w-auto" value={codeF} onChange={e => setCodeF(e.target.value)}>
-            {EVENT_CODES.map(c => <option key={c} value={c}>{c}</option>)}
+          <label htmlFor="audit-code" className="label">
+            Event code
+          </label>
+          <select
+            id="audit-code"
+            className="field !w-auto"
+            value={codeF}
+            onChange={(e) => setCodeF(e.target.value)}
+          >
+            {EVENT_CODES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
           </select>
         </div>
         <div>
-          <label htmlFor="audit-actor" className="label">Actor role</label>
-          <select id="audit-actor" className="field !w-auto" value={actorF} onChange={e => setActorF(e.target.value)}>
+          <label htmlFor="audit-actor" className="label">
+            Actor role
+          </label>
+          <select
+            id="audit-actor"
+            className="field !w-auto"
+            value={actorF}
+            onChange={(e) => setActorF(e.target.value)}
+          >
             <option value="all">all</option>
             <option value="u-">user</option>
             <option value="c-">counsellor</option>
@@ -39,14 +73,21 @@ export default function Audit() {
           </select>
         </div>
         <div>
-          <label htmlFor="audit-range" className="label">Date range (max 90 days)</label>
+          <label htmlFor="audit-range" className="label">
+            Date range (max 90 days)
+          </label>
           <select id="audit-range" className="field !w-auto">
             <option>Last 7 days</option>
             <option>Last 30 days</option>
             <option>Last 90 days</option>
           </select>
         </div>
-        <button className="btn-secondary ml-auto" onClick={() => alert('CSV export started (demo)')}>Export CSV</button>
+        <button
+          className="btn-secondary ml-auto"
+          onClick={() => alert('CSV export started (demo)')}
+        >
+          Export CSV
+        </button>
       </div>
 
       <div className="card overflow-x-auto !p-0">
@@ -54,23 +95,39 @@ export default function Audit() {
           <caption className="sr-only">Audit events</caption>
           <thead>
             <tr className="border-b border-maxi-100 text-xs uppercase tracking-wide text-ink/40">
-              <th scope="col" className="px-5 py-3">Time</th>
-              <th scope="col" className="px-5 py-3">Event code</th>
-              <th scope="col" className="px-5 py-3">Actor</th>
-              <th scope="col" className="px-5 py-3">Target</th>
+              <th scope="col" className="px-5 py-3">
+                Time
+              </th>
+              <th scope="col" className="px-5 py-3">
+                Event code
+              </th>
+              <th scope="col" className="px-5 py-3">
+                Actor
+              </th>
+              <th scope="col" className="px-5 py-3">
+                Target
+              </th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r, i) => (
               <tr key={i} className="border-b border-maxi-50 last:border-0">
-                <td className="px-5 py-3 whitespace-nowrap text-ink/60">{new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</td>
-                <td className="px-5 py-3"><span className="chip bg-maxi-100 font-mono text-maxi-800">{r.code}</span></td>
+                <td className="px-5 py-3 whitespace-nowrap text-ink/60">
+                  {new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+                </td>
+                <td className="px-5 py-3">
+                  <span className="chip bg-maxi-100 font-mono text-maxi-800">{r.code}</span>
+                </td>
                 <td className="px-5 py-3 font-mono">{r.actor}</td>
                 <td className="px-5 py-3 font-mono text-ink/50">{r.target}</td>
               </tr>
             ))}
             {rows.length === 0 && (
-              <tr><td colSpan={4} className="px-5 py-8 text-center text-ink/50">No events match the filters.</td></tr>
+              <tr>
+                <td colSpan={4} className="px-5 py-8 text-center text-ink/50">
+                  No events match the filters.
+                </td>
+              </tr>
             )}
           </tbody>
         </table>
