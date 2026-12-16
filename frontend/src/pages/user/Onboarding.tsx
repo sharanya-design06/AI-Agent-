@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import Companion from '../../companion/Companion'
 import { Field, Checkbox, Toggle } from '../../components/Field'
+import { meApi } from '../../api/auth'
+import { errorMessage, fieldErrors } from '../../api/errors'
 import { useApp } from '../../store'
 import type { ConsentKey } from '../../types'
 
@@ -42,7 +45,8 @@ const CONSENTS: { key: ConsentKey; label: string; description: string; required?
 ]
 
 export default function Onboarding() {
-  const { consents, setConsent, finishOnboarding, set, trustedContact } = useApp()
+  const { t } = useTranslation()
+  const { consents, setConsent, refreshMe, set, trustedContact } = useApp()
   const nav = useNavigate()
   const [step, setStep] = useState(1)
   const [ack, setAck] = useState(false)
@@ -54,17 +58,30 @@ export default function Onboarding() {
   })
   const [tz, setTz] = useState(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata')
 
-  const finish = (skipContact: boolean) => {
-    if (!skipContact && contact.name && contact.phone) {
-      set('trustedContact', {
-        name: contact.name,
-        phone: contact.phone,
-        relationship: contact.relationship || undefined,
-      })
+  const [saveError, setSaveError] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  const finish = async (skipContact: boolean) => {
+    setSaveError('')
+    setSaving(true)
+    try {
+      // Time zone and onboarding_complete are saved for real. Consents and the trusted contact
+      // stay local until their endpoints exist (Phase 2).
+      await meApi.update({ timezone: tz, onboarding_complete: true })
+      if (!skipContact && contact.name && contact.phone) {
+        set('trustedContact', {
+          name: contact.name,
+          phone: contact.phone,
+          relationship: contact.relationship || undefined,
+        })
+      }
+      await refreshMe()
+      nav('/home')
+    } catch (err) {
+      setSaveError(fieldErrors(err).timezone ?? errorMessage(err, t))
+    } finally {
+      setSaving(false)
     }
-    set('timeZone', tz)
-    finishOnboarding()
-    nav('/home')
   }
 
   return (
@@ -190,15 +207,31 @@ export default function Onboarding() {
                 hint="Preselected from your browser."
               />
             </div>
+            {saveError && (
+              <p
+                role="alert"
+                className="mt-4 rounded-2xl bg-crisis-50 px-4 py-2 text-sm font-bold text-crisis-700"
+              >
+                {saveError} Press Finish to try again.
+              </p>
+            )}
             <div className="mt-5 flex items-center justify-between">
               <button className="btn-ghost" onClick={() => setStep(2)}>
                 Back
               </button>
               <div className="flex gap-2">
-                <button className="btn-secondary" onClick={() => finish(true)}>
+                <button
+                  className="btn-secondary"
+                  onClick={() => void finish(true)}
+                  disabled={saving}
+                >
                   Skip
                 </button>
-                <button className="btn-primary" onClick={() => finish(false)}>
+                <button
+                  className="btn-primary"
+                  onClick={() => void finish(false)}
+                  disabled={saving}
+                >
                   Finish
                 </button>
               </div>

@@ -14,15 +14,15 @@ npm install
 npm run dev
 ```
 
-## Demo login
+## Sign-in
 
-Any password works. The email decides the role:
+Sign-in is real and talks to the back end (see the root README to start it). In development
+`npm run dev` proxies `/api` to `http://localhost:8000`, so the session cookies work.
 
-| Email contains | Role           | Lands on               |
-| -------------- | -------------- | ---------------------- |
-| `admin`        | Admin          | `/2fa` → `/admin`      |
-| `coun`         | Counsellor     | `/2fa` → `/counsellor` |
-| anything else  | User (student) | `/home`                |
+Only the account screens are connected so far: register, verify email, login, forgot/reset
+password, counsellor activation, two-factor, reactivate, onboarding completion, change password,
+deactivate and delete. Mood, journal, reminders, to-dos, routines, consents and chat still use mock
+data (`src/mock.ts`) until their phases.
 
 ## Pages implemented
 
@@ -53,7 +53,7 @@ Any password works. The email decides the role:
 
 ## Spec behaviours modelled in the mock
 
-- Role-based route guards (`src/components/RequireRole.tsx`) incl. `?next=` allow-list.
+- Role-based route guards (`src/guards/RequireRole.tsx`) incl. the `?next=` allow-list (`src/guards/routes.ts`).
 - Crisis card demo in chat (Tele-MANAS 14416 / 112, message "not stored"), consent-gated chat
   and mic, agent proposal cards with Confirm/Dismiss.
 - BR-validations where visible in the UI: mood 1–5 + max 3 tags + 5/day, journal 10k chars,

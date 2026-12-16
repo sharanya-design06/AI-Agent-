@@ -70,7 +70,11 @@ async def _api_error(_: Request, exc: Exception) -> JSONResponse:
 async def _validation_error(_: Request, exc: Exception) -> JSONResponse:
     # Only field names and messages are returned; submitted values are never echoed.
     errors = cast(RequestValidationError, exc).errors()
-    fields = {str(err["loc"][-1]): str(err["msg"]) for err in errors if err["loc"]}
+    fields = {
+        str(err["loc"][-1]): str(err["msg"]).removeprefix("Value error, ")
+        for err in errors
+        if err["loc"]
+    }
     return JSONResponse(
         status_code=400,
         content=error_body("VALIDATION_ERROR", "Please check the highlighted fields.", fields),

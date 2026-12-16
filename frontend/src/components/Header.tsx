@@ -69,7 +69,7 @@ function Logo() {
 }
 
 export default function Header() {
-  const { role, muted, set, logout } = useApp()
+  const { role, muted, set, signOut } = useApp()
   const [open, setOpen] = useState(false)
   const nav = useNavigate()
   const links = NAV[role]
@@ -118,8 +118,7 @@ export default function Header() {
           {role !== 'guest' ? (
             <button
               onClick={() => {
-                logout()
-                nav('/')
+                void signOut().then(() => nav('/'))
               }}
               className="btn-ghost hidden sm:inline-flex"
             >
@@ -159,8 +158,7 @@ export default function Header() {
               <button
                 onClick={() => {
                   setOpen(false)
-                  logout()
-                  nav('/')
+                  void signOut().then(() => nav('/'))
                 }}
                 className="nav-link text-left"
               >

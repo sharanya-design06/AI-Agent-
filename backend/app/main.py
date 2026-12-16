@@ -3,11 +3,18 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.router import api_router
 from app.core.config import get_settings
+from app.core.crypto import verify_kek
 from app.core.errors import register_error_handlers
+from app.core.logging import configure_logging
+from app.core.middleware import install_middleware
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    # Refuse to start if the key-encryption key cannot wrap and unwrap a test key (spec 4.1).
+    verify_kek(settings.MASTER_KEK, settings.KEK_VERSION)
+    configure_logging()
+
     app = FastAPI(
         title="Maxi API",
         version="0.1.0",
@@ -16,6 +23,7 @@ def create_app() -> FastAPI:
         redoc_url=None,
         openapi_url="/openapi.json" if settings.ENV == "development" else None,
     )
+    install_middleware(app, settings)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[settings.FRONTEND_ORIGIN],

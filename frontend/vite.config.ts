@@ -6,6 +6,10 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   // Served from https://<owner>.github.io/AI-Agent-/ on GitHub Pages
   base: process.env.GITHUB_PAGES ? '/AI-Agent-/' : '/',
+  server: {
+    // In development the browser talks to one origin, so the session cookies work (SameSite=Lax).
+    proxy: { '/api': 'http://localhost:8000' },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

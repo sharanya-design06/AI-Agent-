@@ -11,6 +11,19 @@ permissions:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    # Tests run the real Alembic migrations against PostgreSQL 16.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: maxi
+          POSTGRES_PASSWORD: maxi
+          POSTGRES_DB: maxi_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U maxi -d maxi_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
     defaults:
       run:
         working-directory: backend
@@ -32,8 +45,8 @@ jobs:
       - name: Type-check (mypy)
         run: mypy
 
-      - name: Tests (pytest)
-        run: pytest
+      - name: Tests (pytest) with 80% coverage on core/ and services/
+        run: pytest --cov=app.core --cov=app.services --cov-fail-under=80
 
       - name: Dependency audit (pip-audit)
         run: pip-audit --skip-editable

@@ -16,10 +16,17 @@ in its Section 15, in order.
 | Phase | Name                               | State       |
 | ----- | ---------------------------------- | ----------- |
 | 0     | Project setup                      | Done        |
-| 1–8   | Accounts → AI → … → pilot          | Not started |
+| 1     | Accounts and security              | Done        |
+| 2–8   | Data models → AI → … → pilot       | Not started |
 
-The deployed site is a **front-end demo on mock data**. There is no real login, storage or AI yet,
-so do not enter personal information and do not rely on it for crisis support.
+**Real today:** registration, email verification, login, sessions, password reset, two-factor for
+counsellors and admins, invitations, deactivation, suspension and account deletion, with the
+encryption service behind them. **Still mock data:** mood, journal, reminders, to-dos, routines,
+consents, chat and everything else in the student app (Phases 2–6), so do not enter personal
+information beyond what the account needs, and do not rely on Maxi for crisis support yet.
+
+> The live site on Firebase is still the Phase 0 build, which has no back end. The Phase 1 front
+> end needs the API (login would fail without it), so it must not be deployed on its own.
 
 ## Repository layout
 
@@ -49,7 +56,7 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
 `JWT_SECRET`, `MASTER_KEK` and `HMAC_PSEUDONYM_KEY` must each be at least 32 characters; the
-backend refuses to start otherwise. Outside `ENV=development` the `DATABASE_URL` must require TLS
+backend refuses to start otherwise (it also refuses if the KEK cannot wrap and unwrap a test key). Outside `ENV=development` the `DATABASE_URL` must require TLS
 (`?sslmode=require`). Never commit `.env`.
 
 | Variable                                                    | Purpose                                         |
@@ -65,23 +72,35 @@ backend refuses to start otherwise. Outside `ENV=development` the `DATABASE_URL`
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`    | Web Push (Phase 5)                              |
 | `POSTGRES_USER/PASSWORD/DB`                                 | Docker Compose database only; not read by the app |
 
-### 2. Run with Docker Compose (database + API)
+### 2. Run with Docker Compose (database + mail catcher + API)
 
 ```bash
-docker compose up --build        # PostgreSQL 16 on :5432, API on :8000
+docker compose up --build        # PostgreSQL 16 :5432, Mailpit :8025, API :8000
 curl http://localhost:8000/api/v1/health
 ```
+
+Every email Maxi sends (verification, reset, invitations) appears at <http://localhost:8025>.
+The first start also creates a `maxi_test` database for the back-end tests.
+
+Create the first admin (the password is prompted for, never passed on the command line):
+
+```bash
+docker compose exec backend python -m app.cli create-admin --email you@example.com
+```
+
+Then sign in at `/login`; you are taken to `/2fa/setup` to enrol an authenticator app and save the
+recovery codes.
 
 ### 3. Run the front end
 
 ```bash
 cd frontend
 npm ci
-npm run dev                      # http://localhost:5173
+npm run dev                      # http://localhost:5173, proxies /api to http://localhost:8000
 ```
 
-Demo logins on the mock UI: any password; an email containing `admin` or `coun` opens the admin or
-counsellor screens, anything else opens the student screens.
+Register a student, open the verification link from Mailpit, and log in. Counsellors are invited
+from an admin account (`POST /api/v1/admin/counsellors`; the page for it arrives in Phase 4).
 
 ## Commands
 
@@ -92,7 +111,8 @@ python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 ruff check . && ruff format --check .    # lint
 mypy                                     # types (strict)
-pytest                                   # tests
+pytest                                   # tests (need PostgreSQL: docker compose up -d db)
+pytest --cov=app.core --cov=app.services --cov-fail-under=80   # the CI coverage gate
 pip-audit --skip-editable                # dependency audit
 alembic upgrade head                     # apply migrations (needs DATABASE_URL)
 alembic revision --autogenerate -m "..." # create a migration
@@ -128,3 +148,9 @@ enum, role and error-code names from the specification.
 | A-28 | Charts stay as the small hand-written SVG components instead of **Recharts**.                |
 | A-29 | UI text moves to i18n **per feature**, as each page is connected to the real back end.       |
 | A-30 | Deployments are **manual and need the owner's approval** after each change.                  |
+| A-31 | The "password must not contain the email name" rule (BR-02) applies when that name is 4+ characters; shorter names would reject almost every password. |
+| A-32 | Rate limits (SEC-06) are held in memory, which fits the single-instance pilot. A second instance needs a shared store, and a restart clears them. |
+| A-33 | The CSRF cookie is handed out on the first response to any client (the spec lists no token endpoint). Cookies are `Secure` everywhere except `ENV=development`, where plain-http localhost is allowed. |
+| A-34 | After the password step, counsellors and admins hold a 10-minute, HttpOnly "password step done" cookie that works only for the 2FA endpoints. No session exists until the TOTP step succeeds. |
+| A-35 | `deletion_tombstones` moved from Phase 2 into Phase 1 because TC-16 requires the tombstone. `/me/export`, `/consents` and `/trusted-contact` stay in Phase 2 with their tables. |
+| A-36 | A wrong password on a sensitive action (change password, deactivate, delete) returns `400 VALIDATION_ERROR` with the field, not `401`, so the page can show it inline without ending the session. |

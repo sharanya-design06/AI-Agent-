@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 from app.core.errors import ApiError
 from app.main import create_app
+from tests.conftest import ApiClient
 
 
 def test_health_is_public_and_reveals_nothing(client: TestClient) -> None:
@@ -39,7 +40,7 @@ def _app_with_probe_routes() -> FastAPI:
 
 
 def test_validation_error_names_fields_but_never_echoes_values() -> None:
-    client = TestClient(_app_with_probe_routes(), raise_server_exceptions=False)
+    client = ApiClient(_app_with_probe_routes(), raise_server_exceptions=False)
     payload = {"email": 123, "password": "hunter2-do-not-echo"}
     response = client.post("/probe/validate", json=payload)
     assert response.status_code == 400
@@ -50,7 +51,7 @@ def test_validation_error_names_fields_but_never_echoes_values() -> None:
 
 
 def test_unhandled_exception_hides_internal_details() -> None:
-    client = TestClient(_app_with_probe_routes(), raise_server_exceptions=False)
+    client = ApiClient(_app_with_probe_routes(), raise_server_exceptions=False)
     response = client.get("/probe/boom")
     assert response.status_code == 500
     assert response.json()["error"]["code"] == "INTERNAL_ERROR"
@@ -59,7 +60,7 @@ def test_unhandled_exception_hides_internal_details() -> None:
 
 
 def test_api_error_carries_extra_fields() -> None:
-    client = TestClient(_app_with_probe_routes(), raise_server_exceptions=False)
+    client = ApiClient(_app_with_probe_routes(), raise_server_exceptions=False)
     response = client.get("/probe/limited")
     assert response.status_code == 429
     assert response.json()["error"]["retry_after_seconds"] == 60

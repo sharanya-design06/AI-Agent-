@@ -1,3 +1,121 @@
 {
-  "disclaimer": "Maxi is an AI companion, not a doctor or therapist."
+  "disclaimer": "Maxi is an AI companion, not a doctor or therapist.",
+  "common": {
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "backToLogin": "Back to login",
+    "goToLogin": "Go to login",
+    "retry": "Retry"
+  },
+  "errors": {
+    "rateLimited_one": "Too many attempts. Try again in {{count}} minute.",
+    "rateLimited_other": "Too many attempts. Try again in {{count}} minutes.",
+    "server": "Something went wrong. Your data is safe.",
+    "network": "Network error. Please check your connection and try again.",
+    "generic": "That did not work. Please try again.",
+    "fixFields": "Please fix the highlighted fields.",
+    "invalidEmail": "Enter a valid email address.",
+    "passwordLength": "Password must be {{min}}–128 characters.",
+    "passwordMismatch": "Passwords do not match.",
+    "required": "This field is required."
+  },
+  "auth": {
+    "register": {
+      "title": "Create your account",
+      "subtitle": "Free for students. You stay in control of your data.",
+      "passwordHint": "10–128 characters. Avoid common passwords.",
+      "strengthShort": "Too short (10+ characters)",
+      "strengthOkay": "Okay",
+      "strengthGood": "Good",
+      "strengthStrong": "Strong",
+      "adult": "I am 18 or older",
+      "notDoctor": "I understand Maxi is an AI companion, not a doctor or therapist",
+      "adultRequired": "You must be 18 or older to use Maxi.",
+      "notDoctorRequired": "Please acknowledge this before continuing.",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "logIn": "Log in",
+      "emailPlaceholder": "you@college.edu"
+    },
+    "verify": {
+      "sentTitle": "Check your email",
+      "sentSubtitle": "We sent a verification link. It expires in 24 hours.",
+      "resend": "Resend email",
+      "resendIn": "Resend available in {{seconds}}s",
+      "resent": "If that account is waiting for verification, we sent a new link.",
+      "expiredHint": "Did the link expire? Use Resend to get a fresh one.",
+      "verifying": "Verifying your email…",
+      "doneTitle": "Email verified",
+      "doneSubtitle": "Your account is ready.",
+      "expiredTitle": "This link has expired",
+      "expiredSubtitle": "Request a new verification link below."
+    },
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Good to see you again.",
+      "submit": "Log in",
+      "forgot": "Forgot password?",
+      "create": "Create account",
+      "expired": "Your session expired. Please log in again.",
+      "verified": "Email verified. You can log in now.",
+      "passwordChanged": "Password changed. Please log in.",
+      "invalid": "Email or password is incorrect",
+      "notVerified": "Please verify your email first.",
+      "verifyLink": "Resend verification email",
+      "suspended": "This account has been suspended. Contact support if you have questions."
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "subtitle": "We’ll email you a reset link. It expires in 30 minutes.",
+      "submit": "Send reset link",
+      "doneTitle": "Check your email",
+      "done": "If an account exists, we sent a link."
+    },
+    "reset": {
+      "title": "Set a new password",
+      "subtitle": "Changing your password signs you out everywhere else.",
+      "newPassword": "New password",
+      "confirmNewPassword": "Confirm new password",
+      "submit": "Save new password",
+      "expired": "This link has expired or was already used.",
+      "requestNew": "Request a new link"
+    },
+    "activate": {
+      "title": "Activate your account",
+      "subtitle": "You were invited to Maxi. Set a password to begin — two-factor setup comes next.",
+      "hint": "14–128 characters.",
+      "submit": "Activate",
+      "expired": "This invitation has expired. Ask your administrator to send a new invitation."
+    },
+    "reactivate": {
+      "title": "Welcome back",
+      "subtitle": "Your account was deactivated, but everything is still here, safe and encrypted.",
+      "submit": "Reactivate my account",
+      "cancel": "Cancel"
+    },
+    "twoFactor": {
+      "setupTitle": "Set up two-factor authentication",
+      "setupSubtitle": "Required for counsellor and admin accounts.",
+      "verifyTitle": "Two-factor check",
+      "verifySubtitle": "Enter the code from your authenticator app.",
+      "qrLabel": "QR code to scan with an authenticator app",
+      "manualKey": "Can’t scan? Enter the key manually:",
+      "code": "6-digit code",
+      "recoveryCode": "Recovery code",
+      "confirm": "Confirm",
+      "useRecovery": "Use a recovery code",
+      "useApp": "Use authenticator code instead",
+      "invalidCode": "That code is not valid.",
+      "invalidFormat": "Enter the 6-digit code from your authenticator app.",
+      "lockNote": "5 wrong codes lock the account for 15 minutes.",
+      "preparing": "Preparing your setup…",
+      "codesTitle": "Save your recovery codes",
+      "codesSubtitle": "Shown once. Each code works one time if you lose your authenticator.",
+      "download": "Download codes",
+      "copy": "Copy codes",
+      "continue": "I saved them — continue",
+      "stepExpired": "Your sign-in step expired. Please log in again."
+    }
+  }
 }

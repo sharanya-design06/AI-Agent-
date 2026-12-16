@@ -9,8 +9,12 @@ dependencies = [
   "sqlalchemy>=2.0",
   "alembic>=1.14",
   "psycopg[binary]>=3.2",
-  "pydantic>=2.9",
+  "pydantic[email]>=2.9",
   "pydantic-settings>=2.6",
+  "argon2-cffi>=23.1",
+  "cryptography>=43",
+  "PyJWT>=2.9",
+  "pyotp>=2.9",
 ]
 
 [project.optional-dependencies]
@@ -30,6 +34,9 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = ["app*"]
 
+[tool.setuptools.package-data]
+"app.core" = ["common_passwords.txt"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"
@@ -37,8 +44,18 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "S", "C4", "SIM"]
 
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = [
+  "fastapi.Depends",
+  "fastapi.Query",
+  "fastapi.Body",
+  "app.core.auth.require_login",
+  "app.core.auth.require_role",
+]
+
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106"]
+"tests/**" = ["S101", "S105", "S106", "E501"]  # line length is left to the formatter
+"alembic/versions/**" = ["E501", "I001", "UP"]  # generated
 
 [tool.mypy]
 python_version = "3.12"

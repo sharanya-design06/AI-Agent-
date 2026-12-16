@@ -1,9 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { meApi } from '../../api/auth'
+import { errorMessage, fieldErrors } from '../../api/errors'
 import { useApp } from '../../store'
 import { Field, Toggle, Checkbox } from '../../components/Field'
 
 export default function Settings() {
+  const { t } = useTranslation()
   const app = useApp()
   const nav = useNavigate()
   const [name, setName] = useState(app.displayName)
@@ -22,6 +26,7 @@ export default function Settings() {
   const [toast, setToast] = useState(false)
   const [deact, setDeact] = useState(false)
   const [deactPw, setDeactPw] = useState('')
+  const [deactError, setDeactError] = useState('')
 
   const save = () => {
     app.set('displayName', name.trim().slice(0, 40))
@@ -42,13 +47,37 @@ export default function Settings() {
     setTimeout(() => setToast(false), 1800)
   }
 
-  const changePw = () => {
+  const changePw = async () => {
     if (!pw.current) return setPwMsg({ ok: false, text: 'Enter your current password.' })
     if (pw.next.length < 10)
       return setPwMsg({ ok: false, text: 'New password must be at least 10 characters.' })
     if (pw.next !== pw.confirm) return setPwMsg({ ok: false, text: 'New passwords do not match.' })
-    setPw({ current: '', next: '', confirm: '' })
-    setPwMsg({ ok: true, text: 'Password changed. Other sessions have been signed out.' })
+    try {
+      await meApi.changePassword(pw.current, pw.next, pw.confirm)
+      setPw({ current: '', next: '', confirm: '' })
+      setPwMsg({ ok: true, text: 'Password changed. Other sessions have been signed out.' })
+    } catch (err) {
+      const fields = fieldErrors(err)
+      setPwMsg({
+        ok: false,
+        text:
+          fields.current_password ??
+          fields.new_password ??
+          fields.confirm_password ??
+          errorMessage(err, t),
+      })
+    }
+  }
+
+  const deactivate = async () => {
+    setDeactError('')
+    try {
+      await meApi.deactivate(deactPw)
+      await app.signOut()
+      nav('/')
+    } catch (err) {
+      setDeactError(fieldErrors(err).password ?? errorMessage(err, t))
+    }
   }
 
   return (
@@ -162,7 +191,7 @@ export default function Settings() {
             {pwMsg.text}
           </p>
         )}
-        <button className="btn-secondary w-full" onClick={changePw}>
+        <button className="btn-secondary w-full" onClick={() => void changePw()}>
           Change password
         </button>
       </section>
@@ -183,6 +212,7 @@ export default function Settings() {
               type="password"
               value={deactPw}
               onChange={(e) => setDeactPw(e.target.value)}
+              error={deactError}
             />
             <div className="flex gap-2">
               <button className="btn-ghost flex-1" onClick={() => setDeact(false)}>
@@ -191,10 +221,7 @@ export default function Settings() {
               <button
                 className="btn-danger flex-1"
                 disabled={!deactPw}
-                onClick={() => {
-                  app.logout()
-                  nav('/')
-                }}
+                onClick={() => void deactivate()}
               >
                 Deactivate and log out
               </button>

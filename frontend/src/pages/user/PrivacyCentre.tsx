@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { meApi } from '../../api/auth'
+import { errorMessage, fieldErrors } from '../../api/errors'
 import { useApp } from '../../store'
 import { uid } from '../../mock'
 import { Toggle, Field } from '../../components/Field'
@@ -43,6 +46,7 @@ const CONSENTS: { key: ConsentKey; label: string; description: string; required?
 const TABS = ['Consents', 'What Maxi learned', 'Sharing', 'My data'] as const
 
 export default function PrivacyCentre() {
+  const { t } = useTranslation()
   const app = useApp()
   const nav = useNavigate()
   const [tab, setTab] = useState<(typeof TABS)[number]>('Consents')
@@ -71,7 +75,7 @@ export default function PrivacyCentre() {
     setCodeErr('')
   }
 
-  const deleteEverything = () => {
+  const deleteEverything = async () => {
     if (!delPw) {
       setDelErr('Enter your password.')
       return
@@ -80,8 +84,13 @@ export default function PrivacyCentre() {
       setDelErr('Type DELETE exactly to confirm.')
       return
     }
-    app.logout()
-    nav('/')
+    try {
+      await meApi.deleteAccount(delPw) // irreversible: rows and the data key are destroyed
+      await app.signOut()
+      nav('/')
+    } catch (err) {
+      setDelErr(fieldErrors(err).password ?? errorMessage(err, t))
+    }
   }
 
   const exportData = () => {
@@ -387,7 +396,7 @@ export default function PrivacyCentre() {
                 {delErr}
               </p>
             )}
-            <button className="btn-danger w-full" onClick={deleteEverything}>
+            <button className="btn-danger w-full" onClick={() => void deleteEverything()}>
               Delete everything
             </button>
           </div>

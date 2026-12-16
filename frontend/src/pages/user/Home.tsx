@@ -188,7 +188,7 @@ export default function Home() {
       id: uid(),
       from: 'maxi',
       at: new Date().toISOString(),
-      text: `Hey ${displayName} 👋 I’m here. How is your day going?`,
+      text: `Hey ${displayName || 'there'} 👋 I’m here. How is your day going?`,
     },
   ])
   const [input, setInput] = useState('')

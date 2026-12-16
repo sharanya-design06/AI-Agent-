@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AppProvider } from './store'
 import Shell from './components/Shell'
-import RequireRole, { GuestOnly } from './guards/RequireRole'
+import RequireRole, { GuestOnly, RequireMfa } from './guards/RequireRole'
 
 // Guest pages
 import Landing from './pages/guest/Landing'
@@ -67,9 +67,11 @@ export default function App() {
               <Route path="/activate" element={<Activate />} />
             </Route>
 
-            {/* 2FA – counsellor and admin */}
-            <Route element={<RequireRole allow={['counsellor', 'admin']} />}>
+            {/* Two-factor: only straight after the password step, for counsellors and admins */}
+            <Route element={<RequireMfa stage="setup" />}>
               <Route path="/2fa/setup" element={<TwoFactor setup />} />
+            </Route>
+            <Route element={<RequireMfa stage="verify" />}>
               <Route path="/2fa" element={<TwoFactor />} />
             </Route>
 
