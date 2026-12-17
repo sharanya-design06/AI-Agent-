@@ -24,16 +24,6 @@ import type {
   SharingGrant,
   TrustedContact,
 } from './types'
-import {
-  seedMoods,
-  seedJournal,
-  seedReminders,
-  seedTodos,
-  seedRoutines,
-  seedMemory,
-  seedVoiceLabels,
-  seedGrants,
-} from './mock'
 
 /** Where a staff member is in the password -> TOTP login (their session starts only after TOTP). */
 export type MfaStage = 'verify' | 'setup' | null
@@ -76,11 +66,11 @@ interface AppApi extends AppState {
 
 const defaultConsents: Record<ConsentKey, boolean> = {
   core_processing: true,
-  ai_chat: true,
-  voice_analysis: true,
+  ai_chat: false,
+  voice_analysis: false,
   push_notifications: false,
-  mood_insights: true,
-  counsellor_sharing: true,
+  mood_insights: false,
+  counsellor_sharing: false,
   pilot_research: false,
 }
 
@@ -101,15 +91,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     helpOpen: false,
     companionAction: 'idle',
     consents: defaultConsents,
-    trustedContact: { name: 'Amma', phone: '+919876543210', relationship: 'Mother' },
-    moods: seedMoods,
-    journal: seedJournal,
-    reminders: seedReminders,
-    todos: seedTodos,
-    routines: seedRoutines,
-    memory: seedMemory,
-    voiceLabels: seedVoiceLabels,
-    grants: seedGrants,
+    trustedContact: null,
+    moods: [],
+    journal: [],
+    reminders: [],
+    todos: [],
+    routines: [],
+    memory: [],
+    voiceLabels: [],
+    grants: [],
     chatRetention: 30,
   })
 
@@ -153,6 +143,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setState((s) => ({ ...s, role: 'guest', status: '', email: '', mfa: null, helpOpen: false }))
   }, [])
 
+  const set = useCallback(<K extends keyof AppState,>(key: K, value: AppState[K]) => {
+    setState((s) => ({ ...s, [key]: value }))
+  }, [])
+
+  const setConsent = useCallback((key: ConsentKey, value: boolean) => {
+    setState((s) => ({ ...s, consents: { ...s.consents, [key]: value } }))
+  }, [])
+
   useEffect(() => {
     setSessionExpiredHandler(() =>
       setState((s) => ({ ...s, role: 'guest', status: '', email: '', sessionExpired: true })),
@@ -169,11 +167,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       ...state,
       refreshMe,
       signOut,
-      set: (key, value) => setState((s) => ({ ...s, [key]: value })),
-      setConsent: (key, value) =>
-        setState((s) => ({ ...s, consents: { ...s.consents, [key]: value } })),
+      set,
+      setConsent,
     }),
-    [state, refreshMe, signOut],
+    [state, refreshMe, signOut, set, setConsent],
   )
 
   return <AppCtx.Provider value={api}>{children}</AppCtx.Provider>

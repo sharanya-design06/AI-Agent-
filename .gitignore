@@ -16,3 +16,4 @@ htmlcov/
 # Local firebase / editor
 .firebase/
 .DS_Store
+.env.save

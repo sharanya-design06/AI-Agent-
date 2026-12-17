@@ -3,9 +3,9 @@
 React + TypeScript + Vite + Tailwind CSS implementation of the UI design from the
 **MAXI Website Workflow and Implementation Specification** (Section 8, Page-by-Page Specification).
 
-This is a **design/UI build**: all data is mocked in the browser (`src/mock.ts`, `src/store.tsx`)
-so every page is clickable without a backend. Route names, page fields, buttons, validations and
-behaviours follow the specification.
+The real front end talks to the FastAPI backend. The browser store starts empty and loads the
+signed-in user's real data from the API. `src/mock.ts` remains only for static UI helpers and
+phase-0 demo content; it is not the production data source.
 
 ## Run it
 
@@ -19,10 +19,8 @@ npm run dev
 Sign-in is real and talks to the back end (see the root README to start it). In development
 `npm run dev` proxies `/api` to `http://localhost:8000`, so the session cookies work.
 
-Only the account screens are connected so far: register, verify email, login, forgot/reset
-password, counsellor activation, two-factor, reactivate, onboarding completion, change password,
-deactivate and delete. Mood, journal, reminders, to-dos, routines, consents and chat still use mock
-data (`src/mock.ts`) until their phases.
+The account, chat, mood, journal, reminders, to-dos, routines, consents, sharing, admin,
+counsellor and voice surfaces are connected to the real API.
 
 ## Pages implemented
 
@@ -51,10 +49,10 @@ data (`src/mock.ts`) until their phases.
 - The disclaimer "Maxi is an AI companion, not a doctor or therapist" appears on `/`, `/about`,
   the chat and the Privacy centre, as required.
 
-## Spec behaviours modelled in the mock
+## Spec behaviours
 
 - Role-based route guards (`src/guards/RequireRole.tsx`) incl. the `?next=` allow-list (`src/guards/routes.ts`).
-- Crisis card demo in chat (Tele-MANAS 14416 / 112, message "not stored"), consent-gated chat
+- Crisis card in chat (Tele-MANAS 14416 / 112, message "not stored"), consent-gated chat
   and mic, agent proposal cards with Confirm/Dismiss.
 - BR-validations where visible in the UI: mood 1–5 + max 3 tags + 5/day, journal 10k chars,
   reminder parse-confirm flow, 2FA code format, counsellor 14-char passwords, admin suspend

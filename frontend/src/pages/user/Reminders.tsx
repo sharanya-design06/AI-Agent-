@@ -1,34 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useApp } from '../../store'
-import { uid } from '../../mock'
 import type { Reminder } from '../../types'
 import { Field } from '../../components/Field'
+import { assistantApi } from '../../api/assistant'
 
 const REPEATS: Reminder['repeat'][] = ['none', 'daily', 'weekdays', 'weekly']
-
-function parsePhrase(phrase: string): Partial<Reminder> | null {
-  const lower = phrase.toLowerCase()
-  if (!/\d|tomorrow|tonight|morning|evening|noon/.test(lower)) return null
-  const kind: Reminder['kind'] =
-    lower.includes('alarm') || lower.includes('wake') ? 'alarm' : 'reminder'
-  const d = new Date()
-  if (lower.includes('tomorrow')) d.setDate(d.getDate() + 1)
-  const hm = lower.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/)
-  let h = hm ? parseInt(hm[1], 10) : 18
-  if (hm?.[3] === 'pm' && h < 12) h += 12
-  d.setHours(h, hm?.[2] ? parseInt(hm[2], 10) : 0, 0, 0)
-  if (d.getTime() < Date.now()) d.setDate(d.getDate() + 1)
-  const text = phrase
-    .replace(/remind me to |remind me |alarm /i, '')
-    .replace(/ (tomorrow|tonight|today).*$/i, '')
-    .trim()
-  return {
-    kind,
-    text: text || phrase.trim(),
-    remindAt: d.toISOString(),
-    repeat: lower.includes('every day') || lower.includes('daily') ? 'daily' : 'none',
-  }
-}
 
 const fmt = (iso: string) =>
   new Date(iso).toLocaleString([], {
@@ -54,12 +30,36 @@ export default function Reminders() {
     repeat: 'none' as Reminder['repeat'],
   })
 
-  const tryParse = () => {
-    const p = parsePhrase(phrase)
-    if (p) {
-      setParsed(p)
+  useEffect(() => {
+    assistantApi
+      .reminders()
+      .then((rows) =>
+        set(
+          'reminders',
+          rows.map((row) => ({
+            id: row.id,
+            kind: row.kind,
+            text: row.text,
+            remindAt: row.remind_at,
+            repeat: row.repeat,
+            status: row.status,
+          })),
+        ),
+      )
+      .catch(() => undefined)
+  }, [set])
+
+  const tryParse = async () => {
+    try {
+      const p = await assistantApi.parseReminder(phrase)
+      setParsed({
+        kind: p.kind,
+        text: p.text,
+        remindAt: p.remind_at,
+        repeat: p.repeat,
+      })
       setParseErr('')
-    } else {
+    } catch {
       setParsed(null)
       setParseErr('I couldn’t understand the time. Please pick a date and time.')
       setForm((f) => ({ ...f, text: phrase }))
@@ -67,17 +67,23 @@ export default function Reminders() {
     }
   }
 
-  const confirmParsed = () => {
+  const confirmParsed = async () => {
     if (!parsed) return
+    const row = await assistantApi.createReminder({
+      kind: parsed.kind ?? 'reminder',
+      text: parsed.text ?? '',
+      remind_at: parsed.remindAt ?? new Date().toISOString(),
+      repeat: parsed.repeat ?? 'none',
+    })
     set('reminders', [
       ...reminders,
       {
-        id: uid(),
-        kind: parsed.kind ?? 'reminder',
-        text: parsed.text ?? '',
-        remindAt: parsed.remindAt ?? new Date().toISOString(),
-        repeat: parsed.repeat ?? 'none',
-        status: 'active',
+        id: row.id,
+        kind: row.kind,
+        text: row.text,
+        remindAt: row.remind_at,
+        repeat: row.repeat,
+        status: row.status,
       },
     ])
     setParsed(null)
@@ -97,20 +103,38 @@ export default function Reminders() {
     setShowForm(true)
   }
 
-  const saveForm = (e: FormEvent) => {
+  const saveForm = async (e: FormEvent) => {
     e.preventDefault()
     if (!form.text.trim() || !form.date || !form.time) return
     const remindAt = new Date(`${form.date}T${form.time}`).toISOString()
+    const body = {
+      kind: form.kind,
+      text: form.text.trim(),
+      remind_at: remindAt,
+      repeat: form.repeat,
+    }
     if (editing) {
+      const row = await assistantApi.updateReminder(editing.id, body)
       set(
         'reminders',
-        reminders.map((r) => (r.id === editing.id ? { ...r, ...form, remindAt } : r)),
+        reminders.map((r) =>
+          r.id === editing.id
+            ? {
+                ...r,
+                kind: row.kind,
+                text: row.text,
+                remindAt: row.remind_at,
+                repeat: row.repeat,
+              }
+            : r,
+        ),
       )
     } else {
+      const row = await assistantApi.createReminder(body)
       set('reminders', [
         ...reminders,
         {
-          id: uid(),
+          id: row.id,
           kind: form.kind,
           text: form.text.trim(),
           remindAt,
@@ -124,18 +148,22 @@ export default function Reminders() {
     setForm({ text: '', kind: 'reminder', date: '', time: '', repeat: 'none' })
   }
 
-  const toggle = (r: Reminder) =>
+  const toggle = async (r: Reminder) => {
+    await assistantApi.pauseReminder(r.id)
     set(
       'reminders',
       reminders.map((x) =>
         x.id === r.id ? { ...x, status: x.status === 'paused' ? 'active' : 'paused' } : x,
       ),
     )
-  const remove = (id: string) =>
+  }
+  const remove = async (id: string) => {
+    await assistantApi.deleteReminder(id)
     set(
       'reminders',
       reminders.filter((r) => r.id !== id),
     )
+  }
 
   const active = reminders
     .filter((r) => r.status !== 'done')
@@ -165,9 +193,13 @@ export default function Reminders() {
               setPhrase(e.target.value)
               setParseErr('')
             }}
-            onKeyDown={(e) => e.key === 'Enter' && tryParse()}
+            onKeyDown={(e) => e.key === 'Enter' && void tryParse()}
           />
-          <button className="btn-primary shrink-0" onClick={tryParse} disabled={!phrase.trim()}>
+          <button
+            className="btn-primary shrink-0"
+            onClick={() => void tryParse()}
+            disabled={!phrase.trim()}
+          >
             Parse
           </button>
         </div>
@@ -184,7 +216,7 @@ export default function Reminders() {
               {fmt(parsed.remindAt!)} · repeat: {parsed.repeat}
             </p>
             <div className="mt-3 flex gap-2">
-              <button className="btn-primary" onClick={confirmParsed}>
+              <button className="btn-primary" onClick={() => void confirmParsed()}>
                 Confirm
               </button>
               <button className="btn-ghost" onClick={() => setParsed(null)}>
@@ -204,7 +236,10 @@ export default function Reminders() {
         </button>
 
         {showForm && (
-          <form onSubmit={saveForm} className="space-y-3 rounded-2xl bg-maxi-50 p-4">
+          <form
+            onSubmit={(event) => void saveForm(event)}
+            className="space-y-3 rounded-2xl bg-maxi-50 p-4"
+          >
             <Field
               label="Text"
               maxLength={200}
@@ -294,7 +329,7 @@ export default function Reminders() {
                 <div className="flex gap-1">
                   <button
                     className="btn-ghost !min-h-0 !px-3 !py-1 text-xs"
-                    onClick={() => toggle(r)}
+                    onClick={() => void toggle(r)}
                   >
                     {r.status === 'paused' ? 'Resume' : 'Pause'}
                   </button>
@@ -306,7 +341,7 @@ export default function Reminders() {
                   </button>
                   <button
                     className="btn-ghost !min-h-0 !px-3 !py-1 text-xs text-crisis-700"
-                    onClick={() => remove(r.id)}
+                    onClick={() => void remove(r.id)}
                   >
                     Delete
                   </button>

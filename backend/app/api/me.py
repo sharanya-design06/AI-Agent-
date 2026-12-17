@@ -1,8 +1,11 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, Response
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
-from app.api.deps import send_emails
+from app.api.deps import get_crypto, send_emails
 from app.core.auth import CurrentUser, clear_session_cookies, require_login, require_role
+from app.core.crypto import FieldCrypto
 from app.core.db import get_session
 from app.models.enums import Role
 from app.schemas.auth import (
@@ -14,7 +17,7 @@ from app.schemas.auth import (
     ProfileOut,
     ProfilePatch,
 )
-from app.services import accounts
+from app.services import accounts, privacy
 from app.services.email import Mailer, get_mailer
 
 router = APIRouter(prefix="/me", tags=["me"])
@@ -72,6 +75,19 @@ def deactivate(
     accounts.deactivate(session, current, body.password)
     clear_session_cookies(response)
     return MessageOut(message="Account deactivated")
+
+
+@router.get("/export")
+def export_me(
+    current: CurrentUser = require_role(Role.USER, Role.COUNSELLOR),
+    session: Session = Depends(get_session),
+    crypto: FieldCrypto = Depends(get_crypto),
+) -> JSONResponse:
+    data = privacy.export_user(session, crypto, current.user.id, actor_role=current.user.role)
+    return JSONResponse(
+        content=jsonable_encoder(data),
+        headers={"Content-Disposition": 'attachment; filename="maxi-export.json"'},
+    )
 
 
 @router.delete("", response_model=MessageOut)

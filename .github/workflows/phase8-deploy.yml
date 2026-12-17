@@ -1,0 +1,95 @@
+name: Phase 8 deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Staging or production
+        required: true
+        type: choice
+        options: [staging, production]
+      frontend_origin:
+        description: Public frontend origin
+        required: true
+        default: https://maxi-health-35cdb.web.app
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase8-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Configure Artifact Registry
+        run: |
+          gcloud auth configure-docker asia-south1-docker.pkg.dev --quiet
+          gcloud artifacts repositories describe maxi --location=asia-south1 >/dev/null 2>&1 ||
+            gcloud artifacts repositories create maxi --repository-format=docker --location=asia-south1
+
+      - name: Build and push backend image
+        run: |
+          IMAGE="asia-south1-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/maxi/api:${{ github.sha }}"
+          docker build -t "$IMAGE" backend
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Deploy API
+        run: |
+          gcloud run deploy maxi-api \
+            --image="$IMAGE" \
+            --region=asia-south1 \
+            --platform=managed \
+            --allow-unauthenticated \
+            --ingress=internal-and-cloud-load-balancing \
+            --min=1 --max=10 --concurrency=80 --cpu=2 --memory=1Gi \
+            --set-env-vars="ENV=${{ inputs.environment }},FRONTEND_ORIGIN=${{ inputs.frontend_origin }},KEK_VERSION=1" \
+            --set-secrets="DATABASE_URL=MAXI_DATABASE_URL:latest,JWT_SECRET=MAXI_JWT_SECRET:latest,MASTER_KEK=MAXI_MASTER_KEK:latest,HMAC_PSEUDONYM_KEY=MAXI_HMAC_PSEUDONYM_KEY:latest,LYZR_API_KEY=MAXI_LYZR_API_KEY:latest,LYZR_AGENT_ID=MAXI_LYZR_AGENT_ID:latest,LYZR_BASE_URL=MAXI_LYZR_BASE_URL:latest,SMTP_HOST=MAXI_SMTP_HOST:latest,SMTP_PORT=MAXI_SMTP_PORT:latest,SMTP_USER=MAXI_SMTP_USER:latest,SMTP_PASSWORD=MAXI_SMTP_PASSWORD:latest,MAIL_FROM=MAXI_MAIL_FROM:latest,VAPID_PUBLIC_KEY=MAXI_VAPID_PUBLIC_KEY:latest,VAPID_PRIVATE_KEY=MAXI_VAPID_PRIVATE_KEY:latest,VAPID_SUBJECT=MAXI_VAPID_SUBJECT:latest"
+
+      - name: Deploy scheduler worker
+        run: |
+          gcloud run deploy maxi-worker \
+            --image="$IMAGE" \
+            --region=asia-south1 \
+            --platform=managed \
+            --no-allow-unauthenticated \
+            --ingress=internal \
+            --command=python \
+            --args=-m,app.scheduler \
+            --port=8080 \
+            --min=1 --max=1 --cpu=1 --memory=512Mi \
+            --set-env-vars="ENV=${{ inputs.environment }},FRONTEND_ORIGIN=${{ inputs.frontend_origin }},KEK_VERSION=1" \
+            --set-secrets="DATABASE_URL=MAXI_DATABASE_URL:latest,JWT_SECRET=MAXI_JWT_SECRET:latest,MASTER_KEK=MAXI_MASTER_KEK:latest,HMAC_PSEUDONYM_KEY=MAXI_HMAC_PSEUDONYM_KEY:latest,LYZR_API_KEY=MAXI_LYZR_API_KEY:latest,LYZR_AGENT_ID=MAXI_LYZR_AGENT_ID:latest,LYZR_BASE_URL=MAXI_LYZR_BASE_URL:latest,SMTP_HOST=MAXI_SMTP_HOST:latest,SMTP_PORT=MAXI_SMTP_PORT:latest,SMTP_USER=MAXI_SMTP_USER:latest,SMTP_PASSWORD=MAXI_SMTP_PASSWORD:latest,MAIL_FROM=MAXI_MAIL_FROM:latest,VAPID_PUBLIC_KEY=MAXI_VAPID_PUBLIC_KEY:latest,VAPID_PRIVATE_KEY=MAXI_VAPID_PRIVATE_KEY:latest,VAPID_SUBJECT=MAXI_VAPID_SUBJECT:latest"
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm ci && npm run build
+
+      - name: Deploy frontend
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.GCP_PROJECT_ID }}
+          channelId: live
+          entryPoint: frontend

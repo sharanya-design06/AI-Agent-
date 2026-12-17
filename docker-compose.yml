@@ -32,10 +32,6 @@ services:
     environment:
       # Inside Compose the database host is the service name, not localhost.
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-maxi}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-maxi}
-      SMTP_HOST: mailpit
-      SMTP_PORT: "1025"
-      SMTP_USER: ""
-      SMTP_PASSWORD: ""
     depends_on:
       db:
         condition: service_healthy
@@ -44,6 +40,26 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-maxi}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-maxi}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: python -m app.scheduler
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8080/health')\"",
+        ]
+      interval: 30s
+      timeout: 3s
+      retries: 3
 
 volumes:
   maxi-db:

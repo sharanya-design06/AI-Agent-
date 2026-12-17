@@ -1,52 +1,65 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AppProvider } from './store'
 import Shell from './components/Shell'
 import RequireRole, { GuestOnly, RequireMfa } from './guards/RequireRole'
+import PageSkeleton from './components/PageSkeleton'
 
 // Guest pages
-import Landing from './pages/guest/Landing'
-import About from './pages/guest/About'
-import Help from './pages/guest/Help'
-import Register from './pages/guest/Register'
-import VerifyEmail from './pages/guest/VerifyEmail'
-import Login from './pages/guest/Login'
-import ForgotPassword from './pages/guest/ForgotPassword'
-import ResetPassword from './pages/guest/ResetPassword'
-import Legal from './pages/guest/Legal'
+const Landing = lazy(() => import('./pages/guest/Landing'))
+const About = lazy(() => import('./pages/guest/About'))
+const Help = lazy(() => import('./pages/guest/Help'))
+const Register = lazy(() => import('./pages/guest/Register'))
+const VerifyEmail = lazy(() => import('./pages/guest/VerifyEmail'))
+const Login = lazy(() => import('./pages/guest/Login'))
+const ForgotPassword = lazy(() => import('./pages/guest/ForgotPassword'))
+const ResetPassword = lazy(() => import('./pages/guest/ResetPassword'))
+const Legal = lazy(() => import('./pages/guest/Legal'))
 
 // User pages
-import Onboarding from './pages/user/Onboarding'
-import Home from './pages/user/Home'
-import MoodTrends from './pages/user/MoodTrends'
-import Breathing from './pages/user/Breathing'
-import Grounding from './pages/user/Grounding'
-import { JournalList, JournalEditor } from './pages/user/Journal'
-import Reminders from './pages/user/Reminders'
-import Todos from './pages/user/Todos'
-import Routines from './pages/user/Routines'
-import PrivacyCentre from './pages/user/PrivacyCentre'
-import Settings from './pages/user/Settings'
-import Reactivate from './pages/user/Reactivate'
+const Onboarding = lazy(() => import('./pages/user/Onboarding'))
+const Home = lazy(() => import('./pages/user/Home'))
+const MoodTrends = lazy(() => import('./pages/user/MoodTrends'))
+const Breathing = lazy(() => import('./pages/user/Breathing'))
+const Grounding = lazy(() => import('./pages/user/Grounding'))
+const JournalList = lazy(() =>
+  import('./pages/user/Journal').then((module) => ({ default: module.JournalList })),
+)
+const JournalEditor = lazy(() =>
+  import('./pages/user/Journal').then((module) => ({ default: module.JournalEditor })),
+)
+const Reminders = lazy(() => import('./pages/user/Reminders'))
+const Todos = lazy(() => import('./pages/user/Todos'))
+const Routines = lazy(() => import('./pages/user/Routines'))
+const PrivacyCentre = lazy(() => import('./pages/user/PrivacyCentre'))
+const Settings = lazy(() => import('./pages/user/Settings'))
+const Reactivate = lazy(() => import('./pages/user/Reactivate'))
 
 // Counsellor pages
-import Activate from './pages/counsellor/Activate'
-import TwoFactor from './pages/counsellor/TwoFactor'
-import { ClientList, ClientSummary } from './pages/counsellor/Clients'
-import CounsellorSettings from './pages/counsellor/CounsellorSettings'
+const Activate = lazy(() => import('./pages/counsellor/Activate'))
+const TwoFactor = lazy(() => import('./pages/counsellor/TwoFactor'))
+const ClientList = lazy(() =>
+  import('./pages/counsellor/Clients').then((module) => ({ default: module.ClientList })),
+)
+const ClientSummary = lazy(() =>
+  import('./pages/counsellor/Clients').then((module) => ({ default: module.ClientSummary })),
+)
+const CounsellorSettings = lazy(() => import('./pages/counsellor/CounsellorSettings'))
 
 // Admin pages
-import AdminDashboard from './pages/admin/Dashboard'
-import Accounts from './pages/admin/Accounts'
-import Counsellors from './pages/admin/Counsellors'
-import Content from './pages/admin/Content'
-import Audit from './pages/admin/Audit'
-import Health from './pages/admin/Health'
+const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'))
+const Accounts = lazy(() => import('./pages/admin/Accounts'))
+const Counsellors = lazy(() => import('./pages/admin/Counsellors'))
+const Content = lazy(() => import('./pages/admin/Content'))
+const Audit = lazy(() => import('./pages/admin/Audit'))
+const Health = lazy(() => import('./pages/admin/Health'))
 
 export default function App() {
   return (
     <AppProvider>
       <BrowserRouter basename={import.meta.env.BASE_URL}>
-        <Routes>
+        <Suspense fallback={<PageSkeleton />}>
+          <Routes>
           <Route element={<Shell />}>
             {/* Public pages – reachable in every state */}
             <Route path="/" element={<Landing />} />
@@ -112,7 +125,8 @@ export default function App() {
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
-        </Routes>
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </AppProvider>
   )

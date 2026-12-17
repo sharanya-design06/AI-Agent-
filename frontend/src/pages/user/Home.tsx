@@ -3,89 +3,13 @@ import { Link } from 'react-router-dom'
 import Companion from '../../companion/Companion'
 import { useApp } from '../../store'
 import { uid } from '../../mock'
-import type { ChatMessage, CompanionAction } from '../../types'
+import { ApiRequestError } from '../../api/client'
+import { chatApi, toChatMessage } from '../../api/chat'
+import { voiceApi } from '../../api/voice'
+import type { ChatCard, ChatMessage, TrustedContact } from '../../types'
 import MoodCheckinDialog from './MoodCheckinDialog'
 
-/* ---- lightweight demo "AI" so the design is explorable ---- */
-const CRISIS_WORDS = ['hurt myself', 'end it', 'suicide', 'kill myself', 'self harm']
-const REPLIES = [
-  'That sounds like a lot to carry. What part of it feels heaviest right now?',
-  'Thanks for telling me. Would a 3-minute breathing break help before you continue?',
-  'You showed up today, and that counts. Want to break the work into one small next step?',
-  'I hear you. It makes sense to feel that way before a deadline. What would make tonight 10% easier?',
-]
-
-function mockReply(text: string, i: number): { msg: ChatMessage; action: CompanionAction } {
-  const lower = text.toLowerCase()
-  if (CRISIS_WORDS.some((w) => lower.includes(w))) {
-    return {
-      action: 'comfort',
-      msg: {
-        id: uid(),
-        from: 'maxi',
-        at: new Date().toISOString(),
-        text: '',
-        cards: [
-          {
-            kind: 'crisis',
-            title: 'You matter, and help is available right now',
-            body: 'It sounds like you are going through something really hard. Please reach out to someone who can support you right now.',
-          },
-        ],
-      },
-    }
-  }
-  if (lower.includes('remind')) {
-    return {
-      action: 'encourage',
-      msg: {
-        id: uid(),
-        from: 'maxi',
-        at: new Date().toISOString(),
-        text: 'I can set that up for you. Does this look right?',
-        cards: [
-          {
-            kind: 'proposal',
-            title: 'Create reminder?',
-            body: 'Reminder · tomorrow 6:00 pm',
-            proposal: { summary: '“Submit the lab record” — tomorrow at 18:00, no repeat' },
-          },
-        ],
-      },
-    }
-  }
-  if (lower.includes('stress') || lower.includes('exam') || lower.includes('anxious')) {
-    return {
-      action: 'comfort',
-      msg: {
-        id: uid(),
-        from: 'maxi',
-        at: new Date().toISOString(),
-        text: 'Exam stress is really common and really tiring. Your feelings make sense.',
-        cards: [
-          {
-            kind: 'suggestion',
-            title: 'Try box breathing (3 min)',
-            body: 'A short reset can lower the pressure before you get back to studying.',
-            action: { label: 'Start breathing', to: '/coping/breathing' },
-          },
-        ],
-      },
-    }
-  }
-  return {
-    action: 'encourage',
-    msg: {
-      id: uid(),
-      from: 'maxi',
-      at: new Date().toISOString(),
-      text: REPLIES[i % REPLIES.length],
-    },
-  }
-}
-
-function CrisisCard() {
-  const { trustedContact } = useApp()
+function CrisisCard({ contact }: { contact?: TrustedContact | null }) {
   return (
     <div role="alert" className="rounded-3xl border-2 border-crisis-500 bg-crisis-50 p-4">
       <p className="font-extrabold text-crisis-700">
@@ -102,9 +26,9 @@ function CrisisCard() {
         <a href="tel:112" className="btn-danger">
           Call 112
         </a>
-        {trustedContact && (
-          <a href={`tel:${trustedContact.phone}`} className="btn-secondary">
-            Call {trustedContact.name}
+        {contact && (
+          <a href={`tel:${contact.phone}`} className="btn-secondary">
+            Call {contact.name}
           </a>
         )}
         <Link to="/coping/grounding" className="btn-calm">
@@ -136,7 +60,7 @@ function Bubble({ m }: { m: ChatMessage }) {
         )}
         {m.cards?.map((c, i) => (
           <div key={i}>
-            {c.kind === 'crisis' && <CrisisCard />}
+            {c.kind === 'crisis' && <CrisisCard contact={c.trusted_contact} />}
             {c.kind === 'suggestion' && (
               <div className="rounded-3xl border-2 border-calm-200 bg-calm-50 p-4">
                 <p className="font-bold text-calm-700">{c.title}</p>
@@ -160,11 +84,30 @@ function Bubble({ m }: { m: ChatMessage }) {
                   <div className="mt-3 flex gap-2">
                     <button
                       className="btn-primary flex-1"
-                      onClick={() => setResolved('✓ Reminder created')}
+                      onClick={async () => {
+                        if (!c.proposal_id) return
+                        try {
+                          await chatApi.confirmProposal(c.proposal_id)
+                          setResolved('✓ Action completed')
+                        } catch {
+                          setResolved('Could not complete this action.')
+                        }
+                      }}
                     >
                       Confirm
                     </button>
-                    <button className="btn-ghost flex-1" onClick={() => setResolved('Dismissed')}>
+                    <button
+                      className="btn-ghost flex-1"
+                      onClick={async () => {
+                        if (!c.proposal_id) return
+                        try {
+                          await chatApi.dismissProposal(c.proposal_id)
+                          setResolved('Dismissed')
+                        } catch {
+                          setResolved('Could not dismiss this action.')
+                        }
+                      }}
+                    >
                       Dismiss
                     </button>
                   </div>
@@ -182,7 +125,7 @@ function Bubble({ m }: { m: ChatMessage }) {
 }
 
 export default function Home() {
-  const { consents, reminders, todos, companionAction, set, displayName } = useApp()
+  const { consents, reminders, todos, companionAction, set, displayName, muted } = useApp()
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: uid(),
@@ -195,10 +138,19 @@ export default function Home() {
   const [pending, setPending] = useState(false)
   const [recording, setRecording] = useState(false)
   const [voiceNote, setVoiceNote] = useState('')
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null)
+  const recordingChunksRef = useRef<Blob[]>([])
+  const recordingTimerRef = useRef<number | null>(null)
   const [showCheckin, setShowCheckin] = useState(false)
   const [moodPromptDismissed, setMoodPromptDismissed] = useState(false)
-  const replyCount = useRef(0)
   const endRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    chatApi
+      .list()
+      .then((rows) => setMessages((current) => [...current, ...rows.map(toChatMessage)]))
+      .catch(() => undefined)
+  }, [])
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
@@ -214,30 +166,87 @@ export default function Home() {
     }
   }, [input, pending, set])
 
-  const send = () => {
+  const send = async () => {
     const text = input.trim()
     if (!text || pending) return
     setMessages((ms) => [...ms, { id: uid(), from: 'user', text, at: new Date().toISOString() }])
     setInput('')
     setPending(true)
     set('companionAction', 'think')
-    setTimeout(() => {
-      const { msg, action } = mockReply(text, replyCount.current++)
-      setMessages((ms) => [...ms, msg])
-      set('companionAction', action)
+    try {
+      const response = await chatApi.send(text, uid())
+      setMessages((ms) => [
+        ...ms,
+        {
+          id: uid(),
+          from: 'maxi',
+          at: new Date().toISOString(),
+          text: response.reply,
+          cards: response.cards as ChatCard[],
+        },
+      ])
+      set('companionAction', response.companion_action)
+    } catch (error) {
+      const message =
+        error instanceof ApiRequestError && error.code === 'CONSENT_REQUIRED'
+          ? 'AI chat is switched off. Turn it on in the Privacy centre.'
+          : 'I’m sorry, I’m having trouble responding right now. Please try again.'
+      setMessages((ms) => [
+        ...ms,
+        { id: uid(), from: 'maxi', at: new Date().toISOString(), text: message },
+      ])
+      set('companionAction', 'comfort')
+    } finally {
       setPending(false)
-    }, 1100)
+    }
   }
 
-  const toggleMic = () => {
+  const stopRecording = () => {
+    const recorder = mediaRecorderRef.current
+    if (recorder && recorder.state !== 'inactive') recorder.stop()
+    if (recordingTimerRef.current !== null) {
+      window.clearTimeout(recordingTimerRef.current)
+      recordingTimerRef.current = null
+    }
+    setRecording(false)
+  }
+
+  const toggleMic = async () => {
     if (recording) {
-      setRecording(false)
-      setVoiceNote('Your voice sounded a little tense. Want to try some breathing?')
-      set('companionAction', 'comfort')
-    } else {
+      stopRecording()
+      return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const recorder = new MediaRecorder(stream)
+      recordingChunksRef.current = []
+      mediaRecorderRef.current = recorder
+      recorder.ondataavailable = (event) => {
+        if (event.data.size) recordingChunksRef.current.push(event.data)
+      }
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((track) => track.stop())
+        const blob = new Blob(recordingChunksRef.current, { type: recorder.mimeType })
+        recordingChunksRef.current = []
+        try {
+          const result = await voiceApi.analyze(blob)
+          setVoiceNote(
+            result.label === 'stressed'
+              ? 'Your voice sounded a little tense. Want to try some breathing?'
+              : `Your voice sounded ${result.label}.`,
+          )
+          set('companionAction', 'comfort')
+        } catch {
+          setVoiceNote('I could not analyse that recording. Please try again.')
+        }
+      }
+      recorder.start()
       setRecording(true)
       setVoiceNote('')
       set('companionAction', 'listen')
+      recordingTimerRef.current = window.setTimeout(stopRecording, 15_000)
+    } catch {
+      setVoiceNote('Microphone access was not available.')
     }
   }
 
@@ -249,7 +258,7 @@ export default function Home() {
       {/* chat column */}
       <section aria-label="Chat with Maxi" className="flex min-h-[70vh] flex-col">
         <div className="flex items-center justify-center rounded-t-3xl bg-gradient-to-b from-maxi-100 to-transparent pb-2 pt-4">
-          <Companion action={companionAction} size={128} />
+          <Companion action={companionAction} size={128} muted={muted} />
         </div>
 
         <p className="mb-3 rounded-2xl bg-maxi-100 px-4 py-1.5 text-center text-xs font-bold text-maxi-800">
@@ -299,9 +308,17 @@ export default function Home() {
         {/* composer */}
         <div className="sticky bottom-0 rounded-3xl bg-white p-3 shadow-lift">
           <div className="flex items-end gap-2">
+            <button
+              type="button"
+              className="btn-ghost shrink-0"
+              aria-pressed={muted}
+              onClick={() => set('muted', !muted)}
+            >
+              {muted ? 'Unmute' : 'Mute'}
+            </button>
             {consents.voice_analysis && (
               <button
-                onClick={toggleMic}
+                onClick={() => void toggleMic()}
                 aria-pressed={recording}
                 aria-label={recording ? 'Stop recording (max 15 s)' : 'Record a short voice note'}
                 className={`btn size-11 !min-h-0 shrink-0 !p-0 text-lg ${recording ? 'animate-pulse bg-crisis-500 text-white' : 'bg-maxi-100 text-maxi-700 hover:bg-maxi-200'}`}

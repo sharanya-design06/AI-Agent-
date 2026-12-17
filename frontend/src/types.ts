@@ -26,6 +26,15 @@ export interface ChatCard {
   body: string
   action?: { label: string; to: string }
   proposal?: { summary: string }
+  proposal_id?: string
+  trusted_contact?: { name: string; phone: string; relationship?: string | null }
+}
+
+export interface ChatResponse {
+  type: 'reply' | 'crisis'
+  reply: string
+  companion_action: CompanionAction
+  cards: ChatCard[]
 }
 
 export interface ChatMessage {
@@ -108,5 +117,5 @@ export interface SharingGrant {
 export interface TrustedContact {
   name: string
   phone: string
-  relationship?: string
+  relationship?: string | null
 }

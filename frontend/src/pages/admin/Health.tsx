@@ -1,19 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { adminApi, type HealthOut } from '../../api/features'
 
 interface Check {
   name: string
   status: 'ok' | 'warn' | 'fail'
   detail: string
 }
-
-const CHECKS: Check[] = [
-  { name: 'Database', status: 'ok', detail: 'PostgreSQL · 12 ms avg query' },
-  { name: 'Scheduler heartbeat', status: 'ok', detail: 'Last beat 14 s ago (alert at 2 min)' },
-  { name: 'Push queue depth', status: 'ok', detail: '3 pending' },
-  { name: 'Lyzr reachability', status: 'warn', detail: 'p95 latency 7.8 s (budget 8 s)' },
-  { name: 'Email provider', status: 'ok', detail: 'All sends delivered in last hour' },
-  { name: 'Error rate (5xx)', status: 'ok', detail: '0.02% over 24 h' },
-]
 
 const STYLE: Record<Check['status'], { chip: string; dot: string; label: string }> = {
   ok: { chip: 'bg-calm-100 text-calm-700', dot: 'bg-calm-500', label: 'Healthy' },
@@ -23,6 +15,52 @@ const STYLE: Record<Check['status'], { chip: string; dot: string; label: string 
 
 export default function Health() {
   const [refreshedAt, setRefreshedAt] = useState(new Date())
+  const [health, setHealth] = useState<HealthOut | null>(null)
+
+  const refresh = () => {
+    adminApi
+      .health()
+      .then((row) => {
+        setHealth(row)
+        setRefreshedAt(new Date())
+      })
+      .catch(() => undefined)
+  }
+
+  useEffect(refresh, [])
+
+  const checks: Check[] = health
+    ? [
+        { name: 'Database', status: 'ok', detail: health.database },
+        {
+          name: 'Scheduler heartbeat',
+          status: health.scheduler_heartbeat ? 'ok' : 'warn',
+          detail: health.scheduler_heartbeat
+            ? `Last beat ${new Date(health.scheduler_heartbeat).toLocaleString()}`
+            : 'No heartbeat recorded',
+        },
+        {
+          name: 'Push queue depth',
+          status: 'ok',
+          detail: `${health.push_queue_depth} pending`,
+        },
+        {
+          name: 'Lyzr reachability',
+          status: health.lyzr_reachability === 'ok' ? 'ok' : 'warn',
+          detail: health.lyzr_reachability,
+        },
+        {
+          name: 'Email provider',
+          status: health.email_provider === 'ok' ? 'ok' : 'warn',
+          detail: health.email_provider,
+        },
+        {
+          name: 'Error rate (5xx)',
+          status: 'ok',
+          detail: health.error_rate_5xx,
+        },
+      ]
+    : []
 
   return (
     <div className="space-y-5">
@@ -31,13 +69,13 @@ export default function Health() {
           <h1 className="text-2xl font-extrabold text-maxi-900">System health</h1>
           <p className="text-sm text-ink/60">Last refreshed {refreshedAt.toLocaleTimeString()}</p>
         </div>
-        <button className="btn-secondary" onClick={() => setRefreshedAt(new Date())}>
+        <button className="btn-secondary" onClick={refresh}>
           Refresh
         </button>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {CHECKS.map((c) => {
+        {checks.map((c) => {
           const s = STYLE[c.status]
           return (
             <div

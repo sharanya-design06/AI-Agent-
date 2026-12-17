@@ -1,9 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useApp } from '../../store'
-import { uid } from '../../mock'
 import type { Todo } from '../../types'
 import { Field, Checkbox } from '../../components/Field'
 import { useNow } from '../../hooks/useNow'
+import { assistantApi } from '../../api/assistant'
 
 const PRIO_STYLE: Record<Todo['priority'], string> = {
   high: 'bg-crisis-50 text-crisis-700',
@@ -25,6 +25,26 @@ export default function Todos() {
   })
   const [celebrate, setCelebrate] = useState(false)
 
+  useEffect(() => {
+    assistantApi
+      .todos()
+      .then((rows) =>
+        set(
+          'todos',
+          rows.map((row) => ({
+            id: row.id,
+            title: row.title,
+            notes: row.notes ?? undefined,
+            dueAt: row.due_at ?? undefined,
+            priority: row.priority,
+            nudges: row.nudges_on,
+            completedAt: row.completed_at ?? undefined,
+          })),
+        ),
+      )
+      .catch(() => undefined)
+  }, [set])
+
   const open = todos
     .filter((t) => !t.completedAt)
     .sort((a, b) => (a.dueAt ?? '9').localeCompare(b.dueAt ?? '9'))
@@ -42,7 +62,7 @@ export default function Todos() {
     setShowForm(true)
   }
 
-  const save = (e: FormEvent) => {
+  const save = async (e: FormEvent) => {
     e.preventDefault()
     if (!form.title.trim()) return
     const data = {
@@ -52,18 +72,57 @@ export default function Todos() {
       priority: form.priority,
       nudges: form.nudges,
     }
-    if (editing)
+    if (editing) {
+      const row = await assistantApi.updateTodo(editing.id, {
+        title: data.title,
+        notes: data.notes,
+        due_at: data.dueAt,
+        priority: data.priority,
+        nudges_on: data.nudges,
+      })
       set(
         'todos',
-        todos.map((t) => (t.id === editing.id ? { ...t, ...data } : t)),
+        todos.map((t) =>
+          t.id === editing.id
+            ? {
+                ...t,
+                title: row.title,
+                notes: row.notes ?? undefined,
+                dueAt: row.due_at ?? undefined,
+                priority: row.priority,
+                nudges: row.nudges_on,
+              }
+            : t,
+        ),
       )
-    else set('todos', [...todos, { id: uid(), ...data }])
+    } else {
+      const row = await assistantApi.createTodo({
+        title: data.title,
+        notes: data.notes,
+        due_at: data.dueAt,
+        priority: data.priority,
+        nudges_on: data.nudges,
+      })
+      set('todos', [
+        ...todos,
+        {
+          id: row.id,
+          title: row.title,
+          notes: row.notes ?? undefined,
+          dueAt: row.due_at ?? undefined,
+          priority: row.priority,
+          nudges: row.nudges_on,
+          completedAt: row.completed_at ?? undefined,
+        },
+      ])
+    }
     setShowForm(false)
     setEditing(null)
     setForm({ title: '', notes: '', due: '', priority: 'normal', nudges: true })
   }
 
-  const complete = (t: Todo) => {
+  const complete = async (t: Todo) => {
+    await assistantApi.completeTodo(t.id)
     set(
       'todos',
       todos.map((x) => (x.id === t.id ? { ...x, completedAt: new Date().toISOString() } : x)),
@@ -71,16 +130,20 @@ export default function Todos() {
     setCelebrate(true)
     setTimeout(() => setCelebrate(false), 2500)
   }
-  const reopen = (t: Todo) =>
+  const reopen = async (t: Todo) => {
+    await assistantApi.reopenTodo(t.id)
     set(
       'todos',
       todos.map((x) => (x.id === t.id ? { ...x, completedAt: undefined } : x)),
     )
-  const remove = (id: string) =>
+  }
+  const remove = async (id: string) => {
+    await assistantApi.deleteTodo(id)
     set(
       'todos',
       todos.filter((t) => t.id !== id),
     )
+  }
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -109,7 +172,7 @@ export default function Todos() {
       )}
 
       {showForm && (
-        <form onSubmit={save} className="card space-y-3">
+        <form onSubmit={(event) => void save(event)} className="card space-y-3">
           <Field
             label="Title"
             maxLength={200}
@@ -174,7 +237,7 @@ export default function Todos() {
               return (
                 <li key={t.id} className="card flex flex-wrap items-start gap-3 !p-4">
                   <button
-                    onClick={() => complete(t)}
+                    onClick={() => void complete(t)}
                     aria-label={`Mark "${t.title}" complete`}
                     className="mt-0.5 size-6 shrink-0 rounded-full border-2 border-maxi-300 transition hover:border-calm-500 hover:bg-calm-100 focus-visible:outline-3 focus-visible:outline-maxi-500"
                   />
@@ -205,7 +268,7 @@ export default function Todos() {
                     </button>
                     <button
                       className="btn-ghost !min-h-0 !px-3 !py-1 text-xs text-crisis-700"
-                      onClick={() => remove(t.id)}
+                      onClick={() => void remove(t.id)}
                     >
                       Delete
                     </button>
@@ -234,7 +297,7 @@ export default function Todos() {
                 <p className="flex-1 font-bold line-through">{t.title}</p>
                 <button
                   className="btn-ghost !min-h-0 !px-3 !py-1 text-xs"
-                  onClick={() => reopen(t)}
+                  onClick={() => void reopen(t)}
                 >
                   Reopen
                 </button>

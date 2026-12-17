@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LineChart, BarChart } from '../../components/Charts'
 import { FACE_EMOJI } from '../../components/faces'
 import { useApp } from '../../store'
+import { moodApi, toMood } from '../../api/features'
 import MoodCheckinDialog from './MoodCheckinDialog'
 
 const RANGES = [7, 30, 90] as const
@@ -14,6 +15,13 @@ export default function MoodTrends() {
   const [confirmAll, setConfirmAll] = useState(false)
 
   const [now] = useState(() => Date.now())
+
+  useEffect(() => {
+    moodApi
+      .list(90)
+      .then((rows) => set('moods', rows.map(toMood)))
+      .catch(() => undefined)
+  }, [set])
 
   const inRange = useMemo(() => {
     const cutoff = now - range * 86400_000
@@ -62,11 +70,17 @@ export default function MoodTrends() {
     return 'Your mood has been fairly steady across the week. Keep checking in!'
   }, [consents.mood_insights, moods.length, inRange, weekday])
 
-  const remove = (id: string) =>
-    set(
-      'moods',
-      moods.filter((m) => m.id !== id),
-    )
+  const remove = async (id: string) => {
+    try {
+      await moodApi.delete(id)
+      set(
+        'moods',
+        moods.filter((m) => m.id !== id),
+      )
+    } catch {
+      // Keep the existing row visible so the user can retry.
+    }
+  }
 
   if (moods.length < 3) {
     return (
@@ -172,7 +186,7 @@ export default function MoodTrends() {
                 </div>
                 <button
                   className="btn-ghost !min-h-0 !px-3 !py-1 text-xs text-crisis-700"
-                  onClick={() => remove(m.id)}
+                  onClick={() => void remove(m.id)}
                 >
                   Delete
                 </button>
@@ -206,9 +220,14 @@ export default function MoodTrends() {
               </button>
               <button
                 className="btn-danger flex-1"
-                onClick={() => {
-                  set('moods', [])
-                  setConfirmAll(false)
+                onClick={async () => {
+                  try {
+                    await moodApi.deleteAll()
+                    set('moods', [])
+                    setConfirmAll(false)
+                  } catch {
+                    setConfirmAll(false)
+                  }
                 }}
               >
                 Delete all

@@ -15,6 +15,11 @@ logger = logging.getLogger("maxi.request")
 
 _UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 _HSTS = "max-age=63072000; includeSubDomains"  # two years (SEC-02 asks for at least one)
+_CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+    "connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; "
+    "base-uri 'self'; frame-ancestors 'none'"
+)
 
 
 def install_middleware(app: FastAPI, settings: Settings) -> None:
@@ -22,11 +27,25 @@ def install_middleware(app: FastAPI, settings: Settings) -> None:
     async def maxi_middleware(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
+        if request.url.path == "/api/v1/health":
+            response: Response = JSONResponse(status_code=200, content={"status": "ok"})
+            response.headers["X-Request-ID"] = uuid.uuid4().hex
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["Referrer-Policy"] = "no-referrer"
+            response.headers["Permissions-Policy"] = "camera=(), geolocation=(), microphone=(self)"
+            response.headers["Cache-Control"] = "no-store"
+            response.headers["Content-Security-Policy"] = _CSP
+            response.headers["X-Frame-Options"] = "DENY"
+            if settings.ENV != "development":
+                response.headers["Strict-Transport-Security"] = _HSTS
+            if CSRF_COOKIE not in request.cookies:
+                set_csrf_cookie(response, settings)
+            return response
+
         request_id = uuid.uuid4().hex
         request_id_var.set(request_id)
         started = time.perf_counter()
 
-        response: Response
         if request.method in _UNSAFE_METHODS and not csrf_matches(request):
             response = JSONResponse(
                 status_code=403,
@@ -47,18 +66,21 @@ def install_middleware(app: FastAPI, settings: Settings) -> None:
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Permissions-Policy"] = "camera=(), geolocation=(), microphone=(self)"
         response.headers["Cache-Control"] = "no-store"
+        response.headers["Content-Security-Policy"] = _CSP
+        response.headers["X-Frame-Options"] = "DENY"
         if settings.ENV != "development":
             response.headers["Strict-Transport-Security"] = _HSTS
 
-        logger.info(
-            "request",
-            extra={
-                "fields": {
-                    "method": request.method,
-                    "path": request.url.path,
-                    "status": response.status_code,
-                    "duration_ms": round((time.perf_counter() - started) * 1000, 1),
-                }
-            },
-        )
+        if request.url.path != "/api/v1/health":
+            logger.info(
+                "request",
+                extra={
+                    "fields": {
+                        "method": request.method,
+                        "path": request.url.path,
+                        "status": response.status_code,
+                        "duration_ms": round((time.perf_counter() - started) * 1000, 1),
+                    }
+                },
+            )
         return response

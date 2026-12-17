@@ -8,7 +8,7 @@ from fastapi.routing import APIRoute
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api import admin, auth, health, me
+from app.api import admin, assistant, auth, chat, counsellor, features, health, me, privacy, voice
 from app.core.auth import is_protected
 from app.core.crypto import CryptoError
 from app.main import create_app
@@ -51,7 +51,24 @@ PUBLIC_ROUTES = {
 
 # Add a new router module here when one is created. test_tc45_audit_sees_every_route fails if
 # the app serves a route this list does not cover, so a forgotten router cannot slip through.
-LEAF_ROUTERS = [health.router, auth.router, me.router, admin.router]
+LEAF_ROUTERS = [
+    health.router,
+    auth.router,
+    me.router,
+    admin.router,
+    chat.router,
+    features.mood_router,
+    features.journal_router,
+    features.exercise_router,
+    features.coping_router,
+    features.sharing_router,
+    counsellor.router,
+    assistant.router,
+    voice.router,
+    privacy.consents_router,
+    privacy.memory_router,
+    privacy.trusted_router,
+]
 API_PREFIX = "/api/v1"
 
 
@@ -227,6 +244,8 @@ def test_security_headers_are_set_on_every_response(api: ApiClient) -> None:
             "camera=(), geolocation=(), microphone=(self)"
         )
         assert response.headers["Cache-Control"] == "no-store"
+        assert "default-src 'self'" in response.headers["Content-Security-Policy"]
+        assert response.headers["X-Frame-Options"] == "DENY"
         assert response.headers["X-Request-ID"]
         assert "Strict-Transport-Security" not in response.headers  # development only
 

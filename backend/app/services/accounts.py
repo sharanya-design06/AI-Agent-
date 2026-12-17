@@ -5,6 +5,7 @@ that must survive a raised error (failure counters, reuse detection) is committe
 """
 
 import math
+import secrets
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -47,6 +48,7 @@ from app.core.security import (
     verify_password,
     verify_totp,
 )
+from app.models.core import ConsentRecord, CounsellorProfile
 from app.models.enums import AccountStatus, AuditEvent, Role, TokenType
 from app.models.user import (
     DeletionTombstone,
@@ -225,6 +227,14 @@ def verify_email(session: Session, crypto: FieldCrypto, raw_token: str) -> None:
     user.status = AccountStatus.ACTIVE
     crypto.create_user_key(user.id)  # 256-bit DEK wrapped by the KEK (spec 5.3)
     session.add(Profile(user_id=user.id))
+    session.add(
+        ConsentRecord(
+            user_id=user.id,
+            key="core_processing",
+            version=1,
+            granted=True,
+        )
+    )
     session.commit()
 
 
@@ -615,6 +625,13 @@ def invite_counsellor(
     session.add(user)
     session.flush()
     session.add(Profile(user_id=user.id, display_name=display_name))
+    session.add(
+        CounsellorProfile(
+            user_id=user.id,
+            display_name=display_name,
+            share_code=_new_share_code(session),
+        )
+    )
     raw = _issue_token(session, user.id, TokenType.ACTIVATE_ACCOUNT, ACTIVATE_TTL)
     log_event(
         session, AuditEvent.COUNSELLOR_INVITED, actor_id=admin.id, actor_role=admin.role,
@@ -623,6 +640,28 @@ def invite_counsellor(
     session.commit()
     link = action_link(settings, "/activate", raw)
     return user, [EmailMessage(email, EmailKind.ACTIVATE_ACCOUNT, link)]
+
+
+def _new_share_code(session: Session) -> str:
+    alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+    while True:
+        code = "".join(secrets.choice(alphabet) for _ in range(8))
+        if (
+            session.scalar(
+                select(CounsellorProfile.user_id).where(CounsellorProfile.share_code == code)
+            )
+            is None
+        ):
+            return code
+
+
+def rotate_counsellor_share_code(session: Session, user_id: uuid.UUID) -> str:
+    profile = session.get(CounsellorProfile, user_id)
+    if profile is None:
+        raise ApiError(404, "NOT_FOUND", "Not found.")
+    profile.share_code = _new_share_code(session)
+    session.commit()
+    return profile.share_code
 
 
 def resend_invitation(

@@ -1,9 +1,18 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { counsellorClients } from '../../mock'
 import { LineChart } from '../../components/Charts'
+import { counsellorApi, type CounsellorClientOut, type MoodSummaryOut } from '../../api/features'
 
 export function ClientList() {
+  const [clients, setClients] = useState<CounsellorClientOut[]>([])
+
+  useEffect(() => {
+    counsellorApi
+      .clients()
+      .then(setClients)
+      .catch(() => setClients([]))
+  }, [])
+
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <header>
@@ -14,14 +23,14 @@ export function ClientList() {
         </p>
       </header>
 
-      {counsellorClients.length === 0 ? (
+      {clients.length === 0 ? (
         <div className="card py-12 text-center text-ink/60">No one has shared with you yet.</div>
       ) : (
         <ul className="space-y-3">
-          {counsellorClients.map((c) => (
-            <li key={c.grantId}>
+          {clients.map((c) => (
+            <li key={c.grant_id}>
               <Link
-                to={`/counsellor/clients/${c.grantId}`}
+                to={`/counsellor/clients/${c.grant_id}`}
                 className="card flex items-center gap-4 !p-4 transition hover:shadow-lift"
               >
                 <span
@@ -33,7 +42,7 @@ export function ClientList() {
                 <span className="flex-1">
                   <span className="block font-extrabold text-maxi-800">{c.label}</span>
                   <span className="block text-xs text-ink/50">
-                    Window: {c.window} · granted {new Date(c.grantedAt).toLocaleDateString()}
+                    Window: {c.window} · granted {new Date(c.granted_at).toLocaleDateString()}
                   </span>
                 </span>
                 <span aria-hidden="true" className="text-maxi-400">
@@ -50,23 +59,37 @@ export function ClientList() {
 
 export function ClientSummary() {
   const { grantId } = useParams()
-  const client = counsellorClients.find((c) => c.grantId === grantId)
   const [range, setRange] = useState<7 | 30>(30)
+  const [summary, setSummary] = useState<MoodSummaryOut | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    if (!grantId) return
+    counsellorApi
+      .summary(grantId)
+      .then((row) => {
+        setSummary(row)
+        setLoading(false)
+      })
+      .catch(() => {
+        setSummary(null)
+        setLoading(false)
+      })
+  }, [grantId])
 
   const points = useMemo(() => {
-    return Array.from({ length: range }, (_, i) => {
-      const d = new Date()
-      d.setDate(d.getDate() - (range - 1 - i))
-      const y = 2.5 + Math.sin(i / 3) * 1.1 + ((i * 7) % 5) / 10
-      return {
-        x: d.toLocaleDateString([], { day: 'numeric', month: 'short' }),
-        y: Math.round(Math.min(5, Math.max(1, y)) * 10) / 10,
-      }
-    })
-  }, [range])
-  const weekly = (points.reduce((a, p) => a + p.y, 0) / points.length).toFixed(1)
+    if (!summary) return []
+    return summary.points.slice(-range).map((point) => ({
+      x: new Date(`${point.date}T12:00:00Z`).toLocaleDateString([], {
+        day: 'numeric',
+        month: 'short',
+      }),
+      y: point.average,
+    }))
+  }, [range, summary])
+  const weekly = summary?.weekly_average?.toFixed(1) ?? '—'
 
-  if (!client) {
+  if (!loading && !summary) {
     return (
       <div className="py-12 text-center">
         <h1 className="text-2xl font-extrabold text-maxi-900">Access ended</h1>
@@ -82,8 +105,10 @@ export function ClientSummary() {
     <div className="mx-auto max-w-2xl space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-maxi-900">{client.label}</h1>
-          <p className="text-sm text-ink/60">Mood summary · window {client.window}</p>
+          <h1 className="text-2xl font-extrabold text-maxi-900">
+            Client {grantId?.replaceAll('-', '').slice(0, 4).toUpperCase()}
+          </h1>
+          <p className="text-sm text-ink/60">Mood summary · window {summary?.window}</p>
         </div>
         <Link to="/counsellor" className="btn-ghost">
           Back
@@ -123,7 +148,9 @@ export function ClientSummary() {
         </div>
         <div className="card text-center">
           <p className="text-sm font-bold text-ink/50">Check-ins in window</p>
-          <p className="text-4xl font-extrabold text-maxi-700">{points.length}</p>
+          <p className="text-4xl font-extrabold text-maxi-700">
+            {summary?.check_in_count ?? 0}
+          </p>
         </div>
       </section>
 

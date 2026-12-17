@@ -1,4 +1,5 @@
 import type { CompanionAction } from '../types'
+import { useEffect } from 'react'
 
 const STATUS: Record<CompanionAction, string> = {
   idle: 'Maxi is here with you',
@@ -81,11 +82,24 @@ export default function Companion({
   action = 'idle',
   size = 160,
   showStatus = true,
+  muted = false,
 }: {
   action?: CompanionAction
   size?: number
   showStatus?: boolean
+  muted?: boolean
 }) {
+  useEffect(() => {
+    if (muted || action === 'idle' || !('speechSynthesis' in window)) return
+    const utterance = new SpeechSynthesisUtterance(STATUS[action])
+    utterance.rate = 0.95
+    utterance.pitch = 1.05
+    utterance.volume = 0.65
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.speak(utterance)
+    return () => window.speechSynthesis.cancel()
+  }, [action, muted])
+
   return (
     <figure className="flex flex-col items-center gap-2">
       <div className={`mx-stage maxi-${action}`} style={{ width: size, height: size * 1.2 }}>

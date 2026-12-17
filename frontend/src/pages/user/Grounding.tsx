@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Companion from '../../companion/Companion'
 import { useApp } from '../../store'
+import { exerciseApi } from '../../api/features'
 
 const STEPS = [
   { count: 5, sense: 'see', emoji: '👀', prompt: 'Look around. Name 5 things you can see.' },
@@ -20,6 +21,24 @@ export default function Grounding() {
   const { set } = useApp()
   const [step, setStep] = useState(-1)
   const [notes, setNotes] = useState<string[]>(['', '', '', '', ''])
+  const [exerciseId, setExerciseId] = useState('')
+  const completedRef = useRef(false)
+
+  useEffect(() => {
+    exerciseApi
+      .list()
+      .then((rows) => {
+        const exercise = rows.find((row) => row.type === 'grounding')
+        if (exercise) setExerciseId(exercise.id)
+      })
+      .catch(() => undefined)
+  }, [])
+
+  useEffect(() => {
+    if (step < STEPS.length || !exerciseId || completedRef.current) return
+    completedRef.current = true
+    void exerciseApi.complete(exerciseId, true, 0)
+  }, [step, exerciseId])
 
   if (step === -1) {
     return (
@@ -35,6 +54,7 @@ export default function Grounding() {
         <button
           className="btn-primary w-full"
           onClick={() => {
+            completedRef.current = false
             setStep(0)
             set('companionAction', 'comfort')
           }}

@@ -62,7 +62,7 @@ export default function About() {
         <p className="mt-1 text-sm text-ink/70">
           Questions or complaints about your data? Write to the grievance officer at{' '}
           <span className="font-bold">grievance@maxi.app</span>. We respond within the timelines of
-          the DPDP Act 2023.
+          the DPDP Act 2023, aiming to respond within 30 days.
         </p>
       </section>
 

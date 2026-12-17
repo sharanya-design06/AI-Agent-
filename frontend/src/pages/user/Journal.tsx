@@ -1,19 +1,19 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { useApp } from '../../store'
-import { uid } from '../../mock'
+import { journalApi, toJournal } from '../../api/features'
+import type { JournalEntry } from '../../types'
 
 export function JournalList() {
-  const { journal, set } = useApp()
+  const [entries, setEntries] = useState<JournalEntry[]>([])
   const [q, setQ] = useState('')
   const [confirmId, setConfirmId] = useState<string | null>(null)
 
-  const entries = useMemo(() => {
-    const t = q.trim().toLowerCase()
-    return journal
-      .filter((e) => !t || e.title.toLowerCase().includes(t) || e.body.toLowerCase().includes(t))
-      .sort((a, b) => b.at.localeCompare(a.at))
-  }, [journal, q])
+  useEffect(() => {
+    journalApi
+      .list(q.trim() || undefined)
+      .then((rows) => setEntries(rows.map(toJournal)))
+      .catch(() => undefined)
+  }, [q])
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
@@ -104,12 +104,14 @@ export function JournalList() {
               </button>
               <button
                 className="btn-danger flex-1"
-                onClick={() => {
-                  set(
-                    'journal',
-                    journal.filter((e) => e.id !== confirmId),
-                  )
-                  setConfirmId(null)
+                onClick={async () => {
+                  try {
+                    await journalApi.delete(confirmId)
+                    setEntries((rows) => rows.filter((e) => e.id !== confirmId))
+                    setConfirmId(null)
+                  } catch {
+                    setConfirmId(null)
+                  }
                 }}
               >
                 Delete
@@ -124,15 +126,32 @@ export function JournalList() {
 
 export function JournalEditor() {
   const { id } = useParams()
-  const { journal, set } = useApp()
   const nav = useNavigate()
-  const existing = journal.find((e) => e.id === id)
-  const [title, setTitle] = useState(existing?.title ?? '')
-  const [body, setBody] = useState(existing?.body ?? '')
+  const [existing, setExisting] = useState<JournalEntry | null>(null)
+  const [loaded, setLoaded] = useState(!id)
+  const [title, setTitle] = useState('')
+  const [body, setBody] = useState('')
   const [error, setError] = useState('')
   const [toast, setToast] = useState(false)
 
-  if (id && !existing) {
+  useEffect(() => {
+    if (!id) return
+    journalApi
+      .get(id)
+      .then((row) => {
+        const entry = toJournal(row)
+        setExisting(entry)
+        setTitle(entry.title)
+        setBody(entry.body)
+        setLoaded(true)
+      })
+      .catch(() => {
+        setExisting(null)
+        setLoaded(true)
+      })
+  }, [id])
+
+  if (id && loaded && existing === null) {
     return (
       <div className="py-12 text-center">
         <h1 className="text-2xl font-extrabold text-maxi-900">Entry not found</h1>
@@ -143,25 +162,20 @@ export function JournalEditor() {
     )
   }
 
-  const save = () => {
+  const save = async () => {
     const b = body.trim()
     if (b.length < 1 || b.length > 10_000) {
       setError('Your entry needs between 1 and 10,000 characters.')
       return
     }
-    if (existing) {
-      set(
-        'journal',
-        journal.map((e) => (e.id === existing.id ? { ...e, title: title.trim(), body: b } : e)),
-      )
-    } else {
-      set('journal', [
-        ...journal,
-        { id: uid(), title: title.trim(), body: b, at: new Date().toISOString() },
-      ])
+    try {
+      if (id) await journalApi.update(id, title.trim(), b)
+      else await journalApi.create(title.trim(), b)
+      setToast(true)
+      setTimeout(() => nav('/journal'), 700)
+    } catch {
+      setError('Could not save your entry. Your text is still here.')
     }
-    setToast(true)
-    setTimeout(() => nav('/journal'), 700)
   }
 
   return (
@@ -219,7 +233,7 @@ export function JournalEditor() {
       </div>
 
       <div className="flex justify-end gap-2">
-        <button className="btn-primary" onClick={save}>
+        <button className="btn-primary" onClick={() => void save()}>
           Save
         </button>
       </div>

@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { meApi } from '../../api/auth'
 import { errorMessage, fieldErrors } from '../../api/errors'
 import { useApp } from '../../store'
-import { uid } from '../../mock'
+import { privacyApi, sharingApi } from '../../api/features'
+import { voiceApi } from '../../api/voice'
 import { Toggle, Field } from '../../components/Field'
 import type { ConsentKey } from '../../types'
 
@@ -48,6 +49,7 @@ const TABS = ['Consents', 'What Maxi learned', 'Sharing', 'My data'] as const
 export default function PrivacyCentre() {
   const { t } = useTranslation()
   const app = useApp()
+  const { set, setConsent } = app
   const nav = useNavigate()
   const [tab, setTab] = useState<(typeof TABS)[number]>('Consents')
   const [code, setCode] = useState('')
@@ -57,22 +59,76 @@ export default function PrivacyCentre() {
   const [delWord, setDelWord] = useState('')
   const [delErr, setDelErr] = useState('')
 
-  const addGrant = () => {
+  useEffect(() => {
+    privacyApi
+      .consents()
+      .then((rows) => rows.forEach((row) => setConsent(row.key, row.granted)))
+      .catch(() => undefined)
+    privacyApi
+      .memory()
+      .then((rows) =>
+        set(
+          'memory',
+          rows.map((row) => ({
+            id: row.id,
+            category: row.category as 'preference' | 'routine' | 'stressor' | 'coping',
+            note: row.note,
+            at: row.created_at,
+          })),
+        ),
+      )
+      .catch(() => undefined)
+    sharingApi
+      .list()
+      .then((rows) =>
+        set(
+          'grants',
+          rows.map((row) => ({
+            id: row.id,
+            counsellorName: row.counsellor_name,
+            window: row.window,
+            grantedAt: row.granted_at,
+            revokedAt: row.revoked_at ?? undefined,
+          })),
+        ),
+      )
+      .catch(() => undefined)
+    voiceApi
+      .labels()
+      .then((rows) =>
+        set(
+          'voiceLabels',
+          rows.map((row) => ({
+            id: row.id,
+            label: row.label,
+            at: row.created_at,
+          })),
+        ),
+      )
+      .catch(() => undefined)
+  }, [set, setConsent])
+
+  const addGrant = async () => {
     if (code.trim().length !== 8) {
       setCodeErr(code ? 'Code not found' : 'Enter the 8-character code.')
       return
     }
-    app.set('grants', [
-      ...app.grants,
-      {
-        id: uid(),
-        counsellorName: `Counsellor ${code.toUpperCase().slice(0, 4)}`,
-        window: win,
-        grantedAt: new Date().toISOString(),
-      },
-    ])
-    setCode('')
-    setCodeErr('')
+    try {
+      const row = await sharingApi.create(code.trim().toUpperCase(), win)
+      app.set('grants', [
+        ...app.grants,
+        {
+          id: row.id,
+          counsellorName: row.counsellor_name,
+          window: row.window,
+          grantedAt: row.granted_at,
+        },
+      ])
+      setCode('')
+      setCodeErr('')
+    } catch {
+      setCodeErr('Code not found')
+    }
   }
 
   const deleteEverything = async () => {
@@ -93,25 +149,10 @@ export default function PrivacyCentre() {
     }
   }
 
-  const exportData = () => {
+  const exportData = async () => {
+    const data = await privacyApi.export()
     const blob = new Blob(
-      [
-        JSON.stringify(
-          {
-            profile: { displayName: app.displayName, timeZone: app.timeZone },
-            consents: app.consents,
-            moods: app.moods,
-            journal: app.journal,
-            reminders: app.reminders,
-            todos: app.todos,
-            routines: app.routines,
-            companionMemory: app.memory,
-            voiceLabels: app.voiceLabels,
-          },
-          null,
-          2,
-        ),
-      ],
+      [JSON.stringify(data, null, 2)],
       { type: 'application/json' },
     )
     const a = document.createElement('a')
@@ -158,7 +199,10 @@ export default function PrivacyCentre() {
               description={c.description}
               required={c.required}
               checked={app.consents[c.key]}
-              onChange={(v) => app.setConsent(c.key, v)}
+              onChange={(v) => {
+                setConsent(c.key, v)
+                void privacyApi.setConsent(c.key, v)
+              }}
             />
           ))}
           <p className="pt-3 text-xs text-ink/50">
@@ -177,7 +221,10 @@ export default function PrivacyCentre() {
               </h2>
               <button
                 className="btn-ghost !min-h-0 !px-3 !py-1 text-xs text-crisis-700"
-                onClick={() => app.set('memory', [])}
+                onClick={async () => {
+                  await privacyApi.clearMemory()
+                  app.set('memory', [])
+                }}
               >
                 Reset all
               </button>
@@ -194,12 +241,13 @@ export default function PrivacyCentre() {
                     <span className="flex-1">{m.note}</span>
                     <button
                       className="btn-ghost !min-h-0 !px-3 !py-1 text-xs text-crisis-700"
-                      onClick={() =>
+                      onClick={async () => {
+                        await privacyApi.deleteMemory(m.id)
                         app.set(
                           'memory',
                           app.memory.filter((x) => x.id !== m.id),
                         )
-                      }
+                      }}
                     >
                       Delete
                     </button>
@@ -214,7 +262,10 @@ export default function PrivacyCentre() {
               <h2 className="font-extrabold text-maxi-800">What your voice sounded like</h2>
               <button
                 className="btn-ghost !min-h-0 !px-3 !py-1 text-xs text-crisis-700"
-                onClick={() => app.set('voiceLabels', [])}
+                onClick={async () => {
+                  await voiceApi.clear()
+                  app.set('voiceLabels', [])
+                }}
               >
                 Delete all
               </button>
@@ -233,12 +284,13 @@ export default function PrivacyCentre() {
                     </span>
                     <button
                       className="btn-ghost !min-h-0 !px-3 !py-1 text-xs text-crisis-700"
-                      onClick={() =>
+                      onClick={async () => {
+                        await voiceApi.delete(v.id)
                         app.set(
                           'voiceLabels',
                           app.voiceLabels.filter((x) => x.id !== v.id),
                         )
-                      }
+                      }}
                     >
                       Delete
                     </button>
@@ -287,7 +339,7 @@ export default function PrivacyCentre() {
             </div>
             <button
               className="btn-primary w-full"
-              onClick={addGrant}
+              onClick={() => void addGrant()}
               disabled={!app.consents.counsellor_sharing}
             >
               Share mood summary
@@ -318,14 +370,17 @@ export default function PrivacyCentre() {
                       </div>
                       <button
                         className="btn-ghost !min-h-0 !px-3 !py-1 text-xs text-crisis-700"
-                        onClick={() =>
+                        onClick={async () => {
+                          await sharingApi.revoke(g.id)
                           app.set(
                             'grants',
                             app.grants.map((x) =>
-                              x.id === g.id ? { ...x, revokedAt: new Date().toISOString() } : x,
+                              x.id === g.id
+                                ? { ...x, revokedAt: new Date().toISOString() }
+                                : x,
                             ),
                           )
-                        }
+                        }}
                       >
                         Revoke
                       </button>
@@ -363,7 +418,7 @@ export default function PrivacyCentre() {
             <p className="text-sm text-ink/60">
               Download everything Maxi holds about you as a JSON file.
             </p>
-            <button className="btn-secondary w-full" onClick={exportData}>
+            <button className="btn-secondary w-full" onClick={() => void exportData()}>
               Download my data
             </button>
           </div>

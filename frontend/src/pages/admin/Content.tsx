@@ -1,26 +1,61 @@
-import { useState } from 'react'
-import { exercises } from '../../mock'
+import { useEffect, useState } from 'react'
 import Modal from '../../components/Modal'
 import { Field } from '../../components/Field'
+import { adminApi, type ExerciseOut } from '../../api/features'
 
 export default function Content() {
-  const [rows, setRows] = useState(exercises)
-  const [editing, setEditing] = useState<(typeof exercises)[number] | null>(null)
+  const [rows, setRows] = useState<ExerciseOut[]>([])
+  const [editing, setEditing] = useState<ExerciseOut | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
 
-  const save = () => {
+  useEffect(() => {
+    adminApi
+      .exercises()
+      .then(setRows)
+      .catch(() => setRows([]))
+  }, [])
+
+  const save = async () => {
     if (!editing) return
-    setRows((rs) =>
-      rs.map((r) => (r.id === editing.id ? { ...editing, version: editing.version + 1 } : r)),
-    )
-    setNotice(`"${editing.title}" published immediately as version ${editing.version + 1}.`)
-    setEditing(null)
+    try {
+      const body = {
+        type: editing.type,
+        title: editing.title,
+        config: editing.config,
+        active: editing.active,
+        position: editing.position,
+      }
+      const row =
+        editing.version === 0
+          ? await adminApi.createExercise(body)
+          : await adminApi.updateExercise(editing.id, body)
+      setRows((rs) =>
+        editing.version === 0
+          ? [...rs, row]
+          : rs.map((r) => (r.id === row.id ? row : r)),
+      )
+      setNotice(`"${row.title}" published immediately as version ${row.version}.`)
+      setEditing(null)
+    } catch {
+      setNotice('Could not publish this exercise.')
+    }
   }
 
-  const deactivate = (id: string) => {
-    setRows((rs) => rs.map((r) => (r.id === id ? { ...r, active: !r.active } : r)))
-    setNotice('Exercises referenced by sessions can only be deactivated, never hard-deleted.')
+  const deactivate = async (row: ExerciseOut) => {
+    try {
+      const updated = await adminApi.updateExercise(row.id, {
+        type: row.type,
+        title: row.title,
+        config: row.config,
+        active: !row.active,
+        position: row.position,
+      })
+      setRows((rs) => rs.map((r) => (r.id === row.id ? updated : r)))
+      setNotice('Exercises referenced by sessions can only be deactivated, never hard-deleted.')
+    } catch {
+      setNotice('Could not update this exercise.')
+    }
   }
 
   return (
@@ -36,12 +71,13 @@ export default function Content() {
           className="btn-primary"
           onClick={() =>
             setEditing({
-              id: `ex-new-${rows.length}`,
+              id: '',
               title: '',
-              kind: 'breathing',
-              order: rows.length + 1,
+              type: 'breathing',
+              position: rows.length + 1,
               active: true,
               version: 0,
+              config: {},
             })
           }
         >
@@ -85,15 +121,15 @@ export default function Content() {
           </thead>
           <tbody>
             {[...rows]
-              .sort((a, b) => a.order - b.order)
+              .sort((a, b) => a.position - b.position)
               .map((r) => (
                 <tr
                   key={r.id}
                   className={`border-b border-maxi-50 last:border-0 ${r.active ? '' : 'opacity-50'}`}
                 >
-                  <td className="px-5 py-3">{r.order}</td>
+                  <td className="px-5 py-3">{r.position}</td>
                   <td className="px-5 py-3 font-bold">{r.title}</td>
-                  <td className="px-5 py-3">{r.kind}</td>
+                  <td className="px-5 py-3">{r.type}</td>
                   <td className="px-5 py-3">v{r.version}</td>
                   <td className="px-5 py-3">{r.active ? '✅' : '—'}</td>
                   <td className="px-5 py-3">
@@ -112,7 +148,7 @@ export default function Content() {
                       </button>
                       <button
                         className="btn-ghost !min-h-0 !px-3 !py-1 text-xs text-crisis-700"
-                        onClick={() => deactivate(r.id)}
+                        onClick={() => void deactivate(r)}
                       >
                         {r.active ? 'Deactivate' : 'Activate'}
                       </button>
@@ -144,8 +180,12 @@ export default function Content() {
                 <select
                   id="ex-kind"
                   className="field"
-                  value={editing.kind}
-                  onChange={(e) => setEditing((x) => x && { ...x, kind: e.target.value })}
+                  value={editing.type}
+                  onChange={(e) =>
+                    setEditing((x) =>
+                      x ? { ...x, type: e.target.value as ExerciseOut['type'] } : x,
+                    )
+                  }
                 >
                   <option value="breathing">breathing</option>
                   <option value="grounding">grounding</option>
@@ -155,8 +195,10 @@ export default function Content() {
                 label="Display order"
                 type="number"
                 min={1}
-                value={editing.order}
-                onChange={(e) => setEditing((x) => x && { ...x, order: +e.target.value })}
+                value={editing.position}
+                onChange={(e) =>
+                  setEditing((x) => x && { ...x, position: +e.target.value })
+                }
               />
             </div>
             <div>
@@ -175,7 +217,11 @@ export default function Content() {
                 <Field key={i} label={`${p} (s)`} type="number" min={1} defaultValue={4} />
               ))}
             </div>
-            <button className="btn-primary w-full" onClick={save} disabled={!editing.title.trim()}>
+            <button
+              className="btn-primary w-full"
+              onClick={() => void save()}
+              disabled={!editing.title.trim()}
+            >
               Publish (bumps version)
             </button>
           </div>

@@ -39,7 +39,9 @@ export default function Legal({ kind }: { kind: 'privacy' | 'terms' }) {
           </section>
           <section>
             <h2 className="mb-1 font-extrabold text-maxi-800">Grievance officer</h2>
-            <p>grievance@maxi.app — we acknowledge complaints within the statutory timelines.</p>
+            <p>
+              grievance@maxi.app — we acknowledge complaints and aim to respond within 30 days.
+            </p>
           </section>
         </div>
       ) : (

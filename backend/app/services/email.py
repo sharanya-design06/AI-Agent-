@@ -100,7 +100,8 @@ class SmtpMailer:
         mime["From"], mime["To"], mime["Subject"] = s.MAIL_FROM, message.to, subject
         mime.set_content(body)
         with smtplib.SMTP(s.SMTP_HOST, s.SMTP_PORT, timeout=15) as smtp:
-            if s.ENV != "development":  # SEC-02: TLS to the SMTP provider
+            if s.SMTP_HOST not in {"localhost", "127.0.0.1", "mailpit"}:
+                # Real providers require STARTTLS even when the app runs in development.
                 smtp.starttls(context=ssl.create_default_context())
             if s.SMTP_USER:
                 smtp.login(s.SMTP_USER, s.SMTP_PASSWORD)

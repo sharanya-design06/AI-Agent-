@@ -17,7 +17,13 @@ in its Section 15, in order.
 | ----- | ---------------------------------- | ----------- |
 | 0     | Project setup                      | Done        |
 | 1     | Accounts and security              | Done        |
-| 2–8   | Data models → AI → … → pilot       | Not started |
+| 2     | Core data models                   | Done        |
+| 3     | AI therapist with safety gate      | Done        |
+| 4     | Role dashboards and Privacy centre | Done        |
+| 5     | Assistant, scheduler and push      | Done        |
+| 6     | Voice analysis and polish          | Done        |
+| 7     | Testing and hardening              | Done        |
+| 8     | Deployment and consented pilot     | In progress |
 
 **Real today:** registration, email verification, login, sessions, password reset, two-factor for
 counsellors and admins, invitations, deactivation, suspension and account deletion, with the
@@ -139,6 +145,19 @@ npm audit --audit-level=high
 
 Conventions: each phase is committed as `phase-N: <summary>`. Use the exact route, table, column,
 enum, role and error-code names from the specification.
+
+Phase 8 deployment and recovery artifacts are in [docs/runbooks/](/workspaces/AI-Agent-/docs/runbooks/)
+and the consented-pilot materials are in
+[docs/pilot-materials.md](/workspaces/AI-Agent-/docs/pilot-materials.md). Actual staging,
+production and pilot execution remain owner-gated because they require cloud credentials and
+human consent.
+
+## Breach response
+
+On a suspected breach, notify the project owner within 24 hours, preserve only the minimum
+content-free audit evidence, revoke affected credentials or keys, and assess whether affected
+users and the Data Protection Board of India must be notified under applicable law. The response
+must never include wellness content in notifications or logs.
 
 ## Assumptions added during the build (continuing the spec's A-nn list)
 

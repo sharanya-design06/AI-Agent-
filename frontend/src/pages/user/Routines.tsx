@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useApp } from '../../store'
 import { uid } from '../../mock'
 import type { Routine, RoutineStep } from '../../types'
 import { Field, Toggle } from '../../components/Field'
+import { assistantApi } from '../../api/assistant'
 
 const DAY_NAMES = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 const DAY_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -69,6 +70,28 @@ export default function Routines() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draft, setDraft] = useState<Routine | null>(null)
 
+  useEffect(() => {
+    assistantApi
+      .routines()
+      .then((rows) =>
+        set(
+          'routines',
+          rows.map((row) => ({
+            id: row.id,
+            name: row.name,
+            active: row.active,
+            steps: row.steps.map((step) => ({
+              id: step.id,
+              time: step.time_of_day,
+              text: step.text,
+              days: step.days,
+            })),
+          })),
+        ),
+      )
+      .catch(() => undefined)
+  }, [set])
+
   const startNew = () => {
     const r: Routine = {
       id: uid(),
@@ -84,32 +107,67 @@ export default function Routines() {
     setEditingId(r.id)
   }
 
-  const saveDraft = () => {
+  const saveDraft = async () => {
     if (
       !draft ||
       !draft.name.trim() ||
       draft.steps.some((s) => !s.text.trim() || s.days.length === 0)
     )
       return
+    const body = {
+      name: draft.name,
+      active: draft.active,
+      steps: draft.steps.map((step) => ({
+        time_of_day: step.time,
+        text: step.text,
+        days: step.days,
+      })),
+    }
     const exists = routines.some((r) => r.id === draft.id)
+    const row = exists
+      ? await assistantApi.updateRoutine(draft.id, body)
+      : await assistantApi.createRoutine(body)
+    const saved: Routine = {
+      id: row.id,
+      name: row.name,
+      active: row.active,
+      steps: row.steps.map((step) => ({
+        id: step.id,
+        time: step.time_of_day,
+        text: step.text,
+        days: step.days,
+      })),
+    }
     set(
       'routines',
-      exists ? routines.map((r) => (r.id === draft.id ? draft : r)) : [...routines, draft],
+      exists ? routines.map((r) => (r.id === draft.id ? saved : r)) : [...routines, saved],
     )
     setDraft(null)
     setEditingId(null)
   }
 
-  const toggleActive = (r: Routine) =>
+  const toggleActive = async (r: Routine) => {
+    const row = await assistantApi.updateRoutine(r.id, {
+      name: r.name,
+      active: !r.active,
+      steps: r.steps.map((step) => ({
+        time_of_day: step.time,
+        text: step.text,
+        days: step.days,
+      })),
+    })
     set(
       'routines',
-      routines.map((x) => (x.id === r.id ? { ...x, active: !x.active } : x)),
+      routines.map((x) => (x.id === r.id ? { ...x, active: row.active } : x)),
     )
-  const remove = (id: string) =>
+  }
+  const remove = async (id: string) => {
+    await assistantApi.deleteRoutine(id)
     set(
       'routines',
       routines.filter((r) => r.id !== id),
     )
+  }
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -140,7 +198,7 @@ export default function Routines() {
                 <Toggle
                   label={r.active ? 'Active' : 'Inactive'}
                   checked={r.active}
-                  onChange={() => toggleActive(r)}
+                  onChange={() => void toggleActive(r)}
                 />
               </div>
               <ol className="mt-3 space-y-1.5">
@@ -165,7 +223,7 @@ export default function Routines() {
                 </button>
                 <button
                   className="btn-ghost !min-h-0 !px-3 !py-1 text-xs text-crisis-700"
-                  onClick={() => remove(r.id)}
+                  onClick={() => void remove(r.id)}
                 >
                   Delete
                 </button>
@@ -226,7 +284,7 @@ export default function Routines() {
             >
               Cancel
             </button>
-            <button className="btn-primary" onClick={saveDraft}>
+            <button className="btn-primary" onClick={() => void saveDraft()}>
               Save routine
             </button>
           </div>

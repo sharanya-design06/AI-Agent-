@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
-import { adminAccounts } from '../../mock'
+import { useEffect, useMemo, useState } from 'react'
 import Modal from '../../components/Modal'
+import { adminApi, type AccountOut } from '../../api/features'
 
 const REASONS = ['abuse', 'security', 'owner_request', 'other'] as const
 
@@ -12,13 +12,20 @@ const STATUS_STYLE: Record<string, string> = {
 }
 
 export default function Accounts() {
-  const [rows, setRows] = useState(adminAccounts)
+  const [rows, setRows] = useState<AccountOut[]>([])
   const [q, setQ] = useState('')
   const [roleF, setRoleF] = useState('all')
   const [statusF, setStatusF] = useState('all')
   const [suspending, setSuspending] = useState<string | null>(null)
   const [reason, setReason] = useState<(typeof REASONS)[number]>('abuse')
   const [notice, setNotice] = useState('')
+
+  useEffect(() => {
+    adminApi
+      .accounts()
+      .then(setRows)
+      .catch(() => setRows([]))
+  }, [])
 
   const filtered = useMemo(
     () =>
@@ -31,14 +38,23 @@ export default function Accounts() {
     [rows, q, roleF, statusF],
   )
 
-  const setStatus = (id: string, status: string) => {
+  const setStatus = async (id: string, status: string) => {
     const target = rows.find((r) => r.id === id)
     if (status === 'suspended' && target?.role === 'admin') {
       setNotice('An admin cannot suspend themselves or the last active admin.')
       return
     }
-    setRows((rs) => rs.map((r) => (r.id === id ? { ...r, status } : r)))
-    setNotice(`Status changed. Audit event written. A generic email (no reason text) was sent.`)
+    try {
+      await adminApi.setStatus(
+        id,
+        status as 'suspended' | 'active',
+        status === 'suspended' ? reason : undefined,
+      )
+      setRows((rs) => rs.map((r) => (r.id === id ? { ...r, status } : r)))
+      setNotice(`Status changed. Audit event written. A generic email (no reason text) was sent.`)
+    } catch {
+      setNotice('Could not change status.')
+    }
   }
 
   return (
@@ -149,7 +165,7 @@ export default function Accounts() {
                   ) : r.status === 'suspended' ? (
                     <button
                       className="btn-ghost !min-h-0 !px-3 !py-1 text-xs"
-                      onClick={() => setStatus(r.id, 'active')}
+                      onClick={() => void setStatus(r.id, 'active')}
                     >
                       Reactivate
                     </button>
@@ -191,7 +207,7 @@ export default function Accounts() {
             <button
               className="btn-danger flex-1"
               onClick={() => {
-                setStatus(suspending, 'suspended')
+                void setStatus(suspending, 'suspended')
                 setSuspending(null)
               }}
             >

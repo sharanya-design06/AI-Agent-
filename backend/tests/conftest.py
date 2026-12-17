@@ -68,7 +68,7 @@ def db(engine: Engine) -> Iterator[Session]:
         tables = conn.execute(
             text("SELECT tablename FROM pg_tables WHERE schemaname='public'")
         ).scalars()
-        names = ", ".join(t for t in tables if t != "alembic_version")
+        names = ", ".join(t for t in tables if t not in {"alembic_version", "exercises"})
         conn.execute(text(f"TRUNCATE {names} RESTART IDENTITY CASCADE"))  # noqa: S608
 
 

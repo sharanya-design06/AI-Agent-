@@ -1,15 +1,22 @@
-import { useState, type FormEvent } from 'react'
-import { adminCounsellors } from '../../mock'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Field } from '../../components/Field'
+import { adminApi, type CounsellorOut } from '../../api/features'
 
 export default function Counsellors() {
-  const [rows, setRows] = useState(adminCounsellors)
+  const [rows, setRows] = useState<CounsellorOut[]>([])
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
-  const invite = (e: FormEvent) => {
+  useEffect(() => {
+    adminApi
+      .counsellors()
+      .then(setRows)
+      .catch(() => setRows([]))
+  }, [])
+
+  const invite = async (e: FormEvent) => {
     e.preventDefault()
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
       setError('Enter a valid email address.')
@@ -19,24 +26,38 @@ export default function Counsellors() {
       setError('An invitation for this email already exists.')
       return
     }
-    setRows((rs) => [
-      ...rs,
-      {
-        id: `c-${String(rs.length + 20).padStart(4, '0')}`,
-        email: email.toLowerCase(),
-        name: name || email.split('@')[0],
-        status: 'invited',
-      },
-    ])
-    setEmail('')
-    setName('')
-    setError('')
-    setNotice('Invitation email sent. The link expires in 72 hours.')
+    try {
+      const row = await adminApi.inviteCounsellor(email.toLowerCase(), name)
+      setRows((rs) => [
+        ...rs,
+        {
+          id: row.id,
+          email: email.toLowerCase(),
+          display_name: name || email.split('@')[0],
+          status: row.status,
+        },
+      ])
+      setEmail('')
+      setName('')
+      setError('')
+      setNotice('Invitation email sent. The link expires in 72 hours.')
+    } catch {
+      setError('Could not invite this counsellor.')
+    }
   }
 
-  const act = (id: string, status: string, msg: string) => {
-    setRows((rs) => rs.map((r) => (r.id === id ? { ...r, status } : r)))
-    setNotice(msg)
+  const act = async (id: string, status: string, msg: string) => {
+    try {
+      await adminApi.setStatus(
+        id,
+        status as 'suspended' | 'active',
+        status === 'suspended' ? 'other' : undefined,
+      )
+      setRows((rs) => rs.map((r) => (r.id === id ? { ...r, status } : r)))
+      setNotice(msg)
+    } catch {
+      setNotice('Could not change account status.')
+    }
   }
 
   return (
@@ -49,7 +70,7 @@ export default function Counsellors() {
       </header>
 
       <form
-        onSubmit={invite}
+        onSubmit={(event) => void invite(event)}
         className="card flex flex-wrap items-end gap-3 !p-4"
         aria-label="Invite a counsellor"
       >
@@ -110,7 +131,7 @@ export default function Counsellors() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="border-b border-maxi-50 last:border-0">
-                <td className="px-5 py-3 font-bold">{r.name}</td>
+                <td className="px-5 py-3 font-bold">{r.display_name ?? '—'}</td>
                 <td className="px-5 py-3">{r.email}</td>
                 <td className="px-5 py-3">
                   <span
@@ -124,7 +145,10 @@ export default function Counsellors() {
                     {r.status === 'invited' && (
                       <button
                         className="btn-ghost !min-h-0 !px-3 !py-1 text-xs"
-                        onClick={() => setNotice('Invitation re-sent.')}
+                        onClick={async () => {
+                          await adminApi.resendInvitation(r.id)
+                          setNotice('Invitation re-sent.')
+                        }}
                       >
                         Resend
                       </button>
@@ -133,7 +157,7 @@ export default function Counsellors() {
                       <button
                         className="btn-ghost !min-h-0 !px-3 !py-1 text-xs text-crisis-700"
                         onClick={() =>
-                          act(
+                          void act(
                             r.id,
                             'suspended',
                             'Counsellor suspended. Their sessions were revoked.',
@@ -146,7 +170,9 @@ export default function Counsellors() {
                     {r.status === 'suspended' && (
                       <button
                         className="btn-ghost !min-h-0 !px-3 !py-1 text-xs"
-                        onClick={() => act(r.id, 'active', 'Counsellor reactivated.')}
+                        onClick={() =>
+                          void act(r.id, 'active', 'Counsellor reactivated.')
+                        }
                       >
                         Reactivate
                       </button>

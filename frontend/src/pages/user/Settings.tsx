@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { meApi } from '../../api/auth'
+import { privacyApi } from '../../api/features'
 import { errorMessage, fieldErrors } from '../../api/errors'
 import { useApp } from '../../store'
 import { Field, Toggle, Checkbox } from '../../components/Field'
@@ -28,23 +29,64 @@ export default function Settings() {
   const [deactPw, setDeactPw] = useState('')
   const [deactError, setDeactError] = useState('')
 
-  const save = () => {
-    app.set('displayName', name.trim().slice(0, 40))
-    app.set('timeZone', tz)
-    app.set('muted', !sound)
-    app.setConsent('push_notifications', push)
-    app.set(
-      'trustedContact',
-      contact.name && contact.phone
-        ? {
-            name: contact.name,
-            phone: contact.phone,
-            relationship: contact.relationship || undefined,
-          }
-        : null,
-    )
-    setToast(true)
-    setTimeout(() => setToast(false), 1800)
+  useEffect(() => {
+    privacyApi
+      .trustedContact()
+      .then((row) =>
+        setContact({
+          name: row?.name ?? '',
+          phone: row?.phone ?? '',
+          relationship: row?.relationship ?? '',
+        }),
+      )
+      .catch(() => undefined)
+  }, [])
+
+  const save = async () => {
+    try {
+      await meApi.update({
+        display_name: name.trim().slice(0, 40),
+        timezone: tz,
+        companion_sound: sound,
+        push_show_text: pushText,
+      })
+      await privacyApi.setConsent('push_notifications', push)
+      if (contact.name && contact.phone) {
+        await privacyApi.saveTrustedContact(
+          contact.name,
+          contact.phone,
+          contact.relationship || undefined,
+        )
+      } else {
+        await apiDeleteTrustedContact()
+      }
+      app.set('displayName', name.trim().slice(0, 40))
+      app.set('timeZone', tz)
+      app.set('muted', !sound)
+      app.setConsent('push_notifications', push)
+      app.set(
+        'trustedContact',
+        contact.name && contact.phone
+          ? {
+              name: contact.name,
+              phone: contact.phone,
+              relationship: contact.relationship || undefined,
+            }
+          : null,
+      )
+      setToast(true)
+      setTimeout(() => setToast(false), 1800)
+    } catch {
+      setToast(false)
+    }
+  }
+
+  const apiDeleteTrustedContact = async () => {
+    try {
+      await privacyApi.deleteTrustedContact()
+    } catch {
+      // A missing contact is already the desired state.
+    }
   }
 
   const changePw = async () => {
@@ -158,7 +200,7 @@ export default function Settings() {
         />
       </section>
 
-      <button className="btn-primary w-full" onClick={save}>
+      <button className="btn-primary w-full" onClick={() => void save()}>
         Save settings
       </button>
 

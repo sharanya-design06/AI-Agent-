@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Companion from '../../companion/Companion'
 import { useApp } from '../../store'
+import { exerciseApi } from '../../api/features'
 
 const PATTERNS = [
   {
@@ -44,8 +45,26 @@ export default function Breathing() {
   const [phaseIdx, setPhaseIdx] = useState(0)
   const [remaining, setRemaining] = useState(0)
   const phaseLeft = useRef(0)
+  const completedRef = useRef(false)
+  const [exerciseId, setExerciseId] = useState('')
 
   const cycleSeconds = pattern.phases.reduce((a, [, s]) => a + s, 0)
+
+  useEffect(() => {
+    exerciseApi
+      .list()
+      .then((rows) => {
+        const exercise = rows.find((row) => row.type === 'breathing')
+        if (exercise) setExerciseId(exercise.id)
+      })
+      .catch(() => undefined)
+  }, [])
+
+  useEffect(() => {
+    if (state !== 'done' || !exerciseId || completedRef.current) return
+    completedRef.current = true
+    void exerciseApi.complete(exerciseId, true, minutes * 60)
+  }, [state, exerciseId, minutes])
 
   useEffect(() => {
     if (state !== 'running') return
@@ -71,6 +90,7 @@ export default function Breathing() {
   }, [state, pattern, set])
 
   const start = () => {
+    completedRef.current = false
     setRemaining(minutes * 60)
     setPhaseIdx(0)
     phaseLeft.current = pattern.phases[0][1]

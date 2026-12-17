@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { adminAudit } from '../../mock'
+import { useEffect, useState } from 'react'
+import { adminApi, type AuditLogOut } from '../../api/features'
 
 const EVENT_CODES = [
   'all',
@@ -14,18 +14,25 @@ const EVENT_CODES = [
 export default function Audit() {
   const [codeF, setCodeF] = useState('all')
   const [actorF, setActorF] = useState('all')
+  const [range, setRange] = useState<7 | 30 | 90>(30)
+  const [rows, setRows] = useState<AuditLogOut[]>([])
 
-  const rows = useMemo(
-    () =>
-      adminAudit.filter(
-        (r) =>
-          (codeF === 'all' || r.code === codeF) &&
-          (actorF === 'all' ||
-            (actorF === 'system' && r.actor === 'system') ||
-            (actorF !== 'system' && r.actor.startsWith(actorF))),
-      ),
-    [codeF, actorF],
-  )
+  useEffect(() => {
+    const actorRole =
+      actorF === 'all'
+        ? undefined
+        : actorF === 'u-'
+          ? 'user'
+          : actorF === 'c-'
+            ? 'counsellor'
+            : actorF === 'a-'
+              ? 'admin'
+              : 'system'
+    adminApi
+      .audit(codeF === 'all' ? undefined : codeF, actorRole, range)
+      .then(setRows)
+      .catch(() => setRows([]))
+  }, [codeF, actorF, range])
 
   return (
     <div className="space-y-5">
@@ -76,10 +83,15 @@ export default function Audit() {
           <label htmlFor="audit-range" className="label">
             Date range (max 90 days)
           </label>
-          <select id="audit-range" className="field !w-auto">
-            <option>Last 7 days</option>
-            <option>Last 30 days</option>
-            <option>Last 90 days</option>
+          <select
+            id="audit-range"
+            className="field !w-auto"
+            value={range}
+            onChange={(e) => setRange(+e.target.value as 7 | 30 | 90)}
+          >
+            <option value={7}>Last 7 days</option>
+            <option value={30}>Last 30 days</option>
+            <option value={90}>Last 90 days</option>
           </select>
         </div>
         <button
@@ -110,16 +122,19 @@ export default function Audit() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((r, i) => (
-              <tr key={i} className="border-b border-maxi-50 last:border-0">
+            {rows.map((r) => (
+              <tr key={r.id} className="border-b border-maxi-50 last:border-0">
                 <td className="px-5 py-3 whitespace-nowrap text-ink/60">
-                  {new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+                  {new Date(r.occurred_at).toLocaleString([], {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })}
                 </td>
                 <td className="px-5 py-3">
-                  <span className="chip bg-maxi-100 font-mono text-maxi-800">{r.code}</span>
+                  <span className="chip bg-maxi-100 font-mono text-maxi-800">{r.event}</span>
                 </td>
-                <td className="px-5 py-3 font-mono">{r.actor}</td>
-                <td className="px-5 py-3 font-mono text-ink/50">{r.target}</td>
+                <td className="px-5 py-3 font-mono">{r.actor_id ?? r.actor_role}</td>
+                <td className="px-5 py-3 font-mono text-ink/50">{r.target_hash ?? '—'}</td>
               </tr>
             ))}
             {rows.length === 0 && (

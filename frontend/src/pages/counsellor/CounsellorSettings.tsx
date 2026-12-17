@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Field } from '../../components/Field'
+import { meApi } from '../../api/auth'
+import { counsellorApi, privacyApi } from '../../api/features'
 
 export default function CounsellorSettings() {
   const [name, setName] = useState('Priya N')
@@ -8,19 +10,38 @@ export default function CounsellorSettings() {
   const [pwErr, setPwErr] = useState('')
   const [toast, setToast] = useState('')
 
+  useEffect(() => {
+    counsellorApi
+      .profile()
+      .then((row) => {
+        setName(row.display_name)
+        setShareCode(row.share_code)
+      })
+      .catch(() => undefined)
+  }, [])
+
   const say = (t: string) => {
     setToast(t)
     setTimeout(() => setToast(''), 1800)
   }
 
-  const rotate = () => {
-    setShareCode(
-      Array.from(
-        { length: 8 },
-        () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)],
-      ).join(''),
-    )
-    say('Share code rotated — existing grants stay valid')
+  const rotate = async () => {
+    try {
+      const row = await counsellorApi.rotateShareCode()
+      setShareCode(row.share_code)
+      say('Share code rotated — existing grants stay valid')
+    } catch {
+      say('Could not rotate the share code.')
+    }
+  }
+
+  const saveProfile = async () => {
+    try {
+      await meApi.update({ display_name: name })
+      say('Saved')
+    } catch {
+      say('Could not save')
+    }
   }
 
   const changePw = () => {
@@ -55,7 +76,7 @@ export default function CounsellorSettings() {
             <output className="field flex-1 bg-maxi-50 text-center font-mono text-xl font-extrabold tracking-[.3em] text-maxi-800">
               {shareCode}
             </output>
-            <button className="btn-secondary shrink-0" onClick={rotate}>
+            <button className="btn-secondary shrink-0" onClick={() => void rotate()}>
               Rotate
             </button>
           </div>
@@ -64,7 +85,7 @@ export default function CounsellorSettings() {
             existing grants.
           </p>
         </div>
-        <button className="btn-primary w-full" onClick={() => say('Saved')}>
+        <button className="btn-primary w-full" onClick={() => void saveProfile()}>
           Save
         </button>
       </section>
@@ -107,7 +128,21 @@ export default function CounsellorSettings() {
 
       <section className="card space-y-3">
         <h2 className="font-extrabold text-maxi-800">My account</h2>
-        <button className="btn-secondary w-full" onClick={() => say('Export started')}>
+        <button
+          className="btn-secondary w-full"
+          onClick={async () => {
+            const data = await privacyApi.export()
+            const blob = new Blob([JSON.stringify(data, null, 2)], {
+              type: 'application/json',
+            })
+            const url = URL.createObjectURL(blob)
+            const link = document.createElement('a')
+            link.href = url
+            link.download = 'maxi-export.json'
+            link.click()
+            URL.revokeObjectURL(url)
+          }}
+        >
           Download my data
         </button>
         <button

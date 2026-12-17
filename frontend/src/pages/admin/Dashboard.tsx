@@ -1,29 +1,52 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BarChart } from '../../components/Charts'
+import { adminApi, type AdminMetricOut } from '../../api/features'
 
 const RANGES = [7, 30, 90] as const
 
-const STATS = [
-  {
-    label: 'Accounts by status',
-    value: '512 active · 23 pending · 4 suspended',
-    to: '/admin/accounts',
-  },
-  { label: 'Daily active users', value: '214', delta: '+6% vs prior period' },
-  { label: 'Check-ins per day', value: '387', delta: '+11%' },
-  { label: 'Crisis-gate triggers / day', value: '<10', note: 'counts of timestamps only' },
-  { label: 'Reminder delivery success', value: '99.2%' },
-  { label: 'Chat latency p50 / p95', value: '1.9 s / 6.4 s' },
-]
-
 export default function AdminDashboard() {
   const [range, setRange] = useState<(typeof RANGES)[number]>(30)
+  const [metrics, setMetrics] = useState<AdminMetricOut | null>(null)
+
+  useEffect(() => {
+    adminApi
+      .metrics(range)
+      .then(setMetrics)
+      .catch(() => undefined)
+  }, [range])
 
   const triggers = Array.from({ length: 14 }, (_, i) => ({
     x: `${14 - i}d`,
     y: [3, 5, 2, 7, 4, 6, 3, 8, 5, 4, 6, 2, 5, 3][i],
   }))
+
+  const stats = metrics
+    ? [
+        {
+          label: 'Accounts by status',
+          value: Object.entries(metrics.accounts_by_status)
+            .map(([status, count]) => `${count} ${status}`)
+            .join(' · '),
+          to: '/admin/accounts',
+        },
+        { label: 'Daily active users', value: String(metrics.daily_active_users) },
+        { label: 'Check-ins per day', value: String(metrics.check_ins_per_day) },
+        {
+          label: 'Crisis-gate triggers / day',
+          value: String(metrics.crisis_triggers_per_day),
+          note: 'counts of timestamps only',
+        },
+        {
+          label: 'Reminder delivery success',
+          value: metrics.reminder_delivery_success,
+        },
+        {
+          label: 'Chat latency p50 / p95',
+          value: `${metrics.chat_latency_p50_ms} / ${metrics.chat_latency_p95_ms}`,
+        },
+      ]
+    : []
 
   return (
     <div className="space-y-6">
@@ -50,11 +73,10 @@ export default function AdminDashboard() {
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {STATS.map((s) => (
+        {stats.map((s) => (
           <div key={s.label} className="card">
             <p className="text-sm font-bold text-ink/50">{s.label}</p>
             <p className="mt-1 text-2xl font-extrabold text-maxi-800">{s.value}</p>
-            {s.delta && <p className="mt-0.5 text-xs font-bold text-calm-600">{s.delta}</p>}
             {s.note && <p className="mt-0.5 text-xs text-ink/40">{s.note}</p>}
             {s.to && (
               <Link to={s.to} className="link mt-2 inline-block text-xs">

@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Modal from '../../components/Modal'
 import MoodFaces from '../../components/MoodFaces'
-import { MOOD_TAGS, uid } from '../../mock'
+import { MOOD_TAGS } from '../../mock'
 import { useApp } from '../../store'
+import { moodApi, toMood } from '../../api/features'
 import type { MoodCheckin } from '../../types'
 
 export default function MoodCheckinDialog({
@@ -26,7 +27,7 @@ export default function MoodCheckinDialog({
   const toggleTag = (t: string) =>
     setTags((ts) => (ts.includes(t) ? ts.filter((x) => x !== t) : ts.length < 3 ? [...ts, t] : ts))
 
-  const save = () => {
+  const save = async () => {
     if (!score) {
       setError('Pick a face first.')
       return
@@ -35,16 +36,15 @@ export default function MoodCheckinDialog({
       setError('You have already checked in 5 times today. See you tomorrow 💜')
       return
     }
-    const m: MoodCheckin = {
-      id: uid(),
-      score,
-      note: note.trim() || undefined,
-      tags,
-      at: new Date().toISOString(),
+    try {
+      const response = await moodApi.create(score, tags, note.trim() || undefined)
+      const m = toMood(response)
+      set('moods', [...moods, m])
+      setSaved(m)
+      onSaved?.(m)
+    } catch {
+      setError('Could not save your check-in. Please try again.')
     }
-    set('moods', [...moods, m])
-    setSaved(m)
-    onSaved?.(m)
   }
 
   if (saved) {
@@ -126,7 +126,7 @@ export default function MoodCheckinDialog({
           <button className="btn-ghost flex-1" onClick={onClose}>
             Cancel
           </button>
-          <button className="btn-primary flex-1" onClick={save}>
+          <button className="btn-primary flex-1" onClick={() => void save()}>
             Save
           </button>
         </div>

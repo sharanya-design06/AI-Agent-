@@ -66,12 +66,13 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
     }
     headers['X-CSRF-Token'] = readCookie(CSRF_COOKIE)
   }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const formData = body instanceof FormData
+  if (body !== undefined && !formData) headers['Content-Type'] = 'application/json'
   return fetch(`${API_BASE}${path}`, {
     method,
     credentials: 'include',
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? undefined : formData ? body : JSON.stringify(body),
   })
 }
 
@@ -137,6 +138,7 @@ export async function request<T>(
 export const api = {
   get: <T>(path: string, options?: RequestOptions) => request<T>('GET', path, undefined, options),
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, body ?? {}),
+  put: <T>(path: string, body: unknown) => request<T>('PUT', path, body),
   patch: <T>(path: string, body: unknown) => request<T>('PATCH', path, body),
   delete: <T>(path: string, body?: unknown) => request<T>('DELETE', path, body),
 }

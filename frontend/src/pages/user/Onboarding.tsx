@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import Companion from '../../companion/Companion'
 import { Field, Checkbox, Toggle } from '../../components/Field'
 import { meApi } from '../../api/auth'
+import { privacyApi } from '../../api/features'
 import { errorMessage, fieldErrors } from '../../api/errors'
 import { useApp } from '../../store'
 import type { ConsentKey } from '../../types'
@@ -65,10 +66,18 @@ export default function Onboarding() {
     setSaveError('')
     setSaving(true)
     try {
-      // Time zone and onboarding_complete are saved for real. Consents and the trusted contact
-      // stay local until their endpoints exist (Phase 2).
       await meApi.update({ timezone: tz, onboarding_complete: true })
+      await Promise.all(
+        (Object.keys(consents) as ConsentKey[])
+          .filter((key) => key !== 'core_processing')
+          .map((key) => privacyApi.setConsent(key, consents[key])),
+      )
       if (!skipContact && contact.name && contact.phone) {
+        await privacyApi.saveTrustedContact(
+          contact.name,
+          contact.phone,
+          contact.relationship || undefined,
+        )
         set('trustedContact', {
           name: contact.name,
           phone: contact.phone,
