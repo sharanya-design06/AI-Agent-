@@ -1,7 +1,8 @@
 """Structured JSON logging (spec Section 10.7).
 
 Logs carry a request id and never include request bodies, message text, notes, tokens,
-passwords or full emails. Only method, path (without the query string), status and timing.
+passwords or full emails. They include method, path (without the query string), status,
+timing and fixed authentication rejection categories.
 """
 
 import json

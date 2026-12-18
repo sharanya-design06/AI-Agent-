@@ -1,5 +1,6 @@
 """Authentication and account lifecycle tests: TC-01 to TC-16 (spec Section 16.1)."""
 
+import logging
 from datetime import UTC, datetime, timedelta
 
 import pyotp
@@ -250,6 +251,72 @@ def test_login_sets_httponly_cookies_and_rotates_csrf(
         assert "HttpOnly" in cookie and "SameSite=lax" in cookie
     assert "HttpOnly" not in csrf
     assert api.cookies.get("maxi_csrf") != before
+
+
+def test_invalid_access_cookie_logs_only_a_safe_rejection_reason(
+    api: ApiClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    access_cookie = "invalid-access-cookie-marker"
+    root_logger = logging.getLogger("maxi")
+    root_logger.addHandler(caplog.handler)
+    caplog.set_level(logging.INFO, logger="maxi.auth")
+    try:
+        api.cookies.set("maxi_access", access_cookie, domain="testserver.local", path="/")
+        response = api.get("/api/v1/me")
+    finally:
+        root_logger.removeHandler(caplog.handler)
+
+    assert response.status_code == 401
+    log_text = " ".join(
+        record.getMessage() + str(getattr(record, "fields", "")) for record in caplog.records
+    )
+    assert "authentication_rejected" in log_text
+    assert "token_decode_invalid" in log_text
+    assert access_cookie not in log_text
+
+
+def test_missing_access_cookie_logs_a_safe_rejection_reason(
+    api: ApiClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    root_logger = logging.getLogger("maxi")
+    root_logger.addHandler(caplog.handler)
+    caplog.set_level(logging.INFO, logger="maxi.auth")
+    try:
+        response = api.get("/api/v1/me")
+    finally:
+        root_logger.removeHandler(caplog.handler)
+
+    assert response.status_code == 401
+    log_text = " ".join(
+        record.getMessage() + str(getattr(record, "fields", "")) for record in caplog.records
+    )
+    assert "authentication_rejected" in log_text
+    assert "access_cookie_missing" in log_text
+    assert "cookie_header_present': False" in log_text
+    assert "access_cookie_header_present': False" in log_text
+    assert "access_cookie_value_nonempty': False" in log_text
+
+
+def test_empty_access_cookie_logs_only_safe_header_presence(
+    api: ApiClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    root_logger = logging.getLogger("maxi")
+    root_logger.addHandler(caplog.handler)
+    caplog.set_level(logging.INFO, logger="maxi.auth")
+    try:
+        response = api.get("/api/v1/me", headers={"Cookie": "maxi_access="})
+    finally:
+        root_logger.removeHandler(caplog.handler)
+
+    assert response.status_code == 401
+    log_text = " ".join(
+        record.getMessage() + str(getattr(record, "fields", "")) for record in caplog.records
+    )
+    assert "access_cookie_missing" in log_text
+    assert "cookie_header_present': True" in log_text
+    assert "access_cookie_header_present': True" in log_text
+    assert "access_cookie_value_nonempty': False" in log_text
+    assert "maxi_access=" not in log_text
 
 
 # --- TC-09: two-factor for staff ---------------------------------------------------------------

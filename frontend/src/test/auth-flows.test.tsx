@@ -93,6 +93,24 @@ describe('login', () => {
     })
   })
 
+  it('explains when login succeeds but the session cannot be loaded', async () => {
+    fakeApi({
+      'GET /me': GUEST,
+      'POST /auth/login': {
+        json: { role: 'user', status: 'active', onboarding_complete: true },
+      },
+      'POST /auth/refresh': GUEST,
+    })
+    renderApp(<Tree />, '/login')
+    await typeInto('Email', 'student@example.com')
+    await typeInto('Password', 'correct-horse-battery-9')
+    await userEvent.click(screen.getByRole('button', { name: 'Log in' }))
+    expect(
+      await screen.findByText("We couldn't finish signing you in. Please try again in a moment."),
+    ).toBeInTheDocument()
+    expect(where()).toBe('/login')
+  })
+
   it('shows one generic message for any wrong email or password', async () => {
     server(apiError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect'))
     renderApp(<Tree />, '/login')

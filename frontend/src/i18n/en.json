@@ -58,6 +58,7 @@
       "forgot": "Forgot password?",
       "create": "Create account",
       "expired": "Your session expired. Please log in again.",
+      "sessionStartFailed": "We couldn't finish signing you in. Please try again in a moment.",
       "verified": "Email verified. You can log in now.",
       "passwordChanged": "Password changed. Please log in.",
       "invalid": "Email or password is incorrect",

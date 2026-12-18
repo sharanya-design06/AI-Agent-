@@ -37,7 +37,8 @@ export default function Login() {
       if (result.role === 'user') {
         // The session cookies are set; reading /me updates the app, and the guard on this
         // route then sends the person to onboarding, `next`, or their dashboard (spec 6.1).
-        await refreshMe()
+        const me = await refreshMe()
+        if (!me) setError(t('auth.login.sessionStartFailed'))
       } else {
         // Counsellors and admins have no session until their TOTP step is done.
         const setup = result.status === 'pending_2fa'
